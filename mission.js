@@ -21,8 +21,7 @@
     return node;
   }
 
-  const launch = element("a", "mission-launch", "Go into space");
-  launch.href = "#play";
+const launch = element("a", "mission-launch", "Launch mission");
 
   const arrow = element("span", "mission-launch-arrow", "↗");
   arrow.setAttribute("aria-hidden", "true");
@@ -40,7 +39,7 @@
   const home = element("a", "mission-return", "← Return to base");
   home.href = "#home";
 
-  const brand = element("div", "mission-brand", "PARADOX");
+const brand = element("div", "mission-brand", "MISSIONLE");
   brand.append(element("span", "mission-brand-sub", "Flight deck"));
 
   const statsLink = element("button", "mission-stats", "Flight stats");
