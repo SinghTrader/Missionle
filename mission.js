@@ -1,18 +1,19 @@
-// mission.js — Nieuw bestand naast index.html en mission.css.
-// De vluchtmodus gebruikt de bestaande quiz, antwoorden en opgeslagen scores.
+// mission.js — Vervang het volledige bestand.
+// Launch mission opent direct het speelscherm op #play.
+// Return to base en Escape brengen je terug naar de homepage.
+
 "use strict";
 
 (() => {
   const page = document.body;
   const intro = document.querySelector(".intro");
   const lead = intro?.querySelector(".lead");
-  const masthead = document.querySelector(".masthead");
   const play = document.getElementById("play");
   const rounds = document.getElementById("rounds");
   const stats = document.getElementById("stats");
   const statsButton = document.getElementById("stats-open");
 
-  if (!lead || !masthead || !play || !rounds) return;
+  if (!lead || !play || !rounds || page.classList.contains("mission-ready")) return;
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -21,7 +22,8 @@
     return node;
   }
 
-const launch = element("a", "mission-launch", "Launch mission");
+  const launch = element("a", "mission-launch", "Launch mission");
+  launch.href = "#play";
 
   const arrow = element("span", "mission-launch-arrow", "↗");
   arrow.setAttribute("aria-hidden", "true");
@@ -29,26 +31,29 @@ const launch = element("a", "mission-launch", "Launch mission");
 
   const launchGroup = element("div", "mission-launch-group");
   launchGroup.append(launch);
-  lead.after(launchGroup);
 
   const scenes = element("canvas", "mission-sky");
   scenes.setAttribute("aria-hidden", "true");
   page.prepend(scenes);
 
   const header = element("header", "mission-toolbar");
+
   const home = element("a", "mission-return", "← Return to base");
   home.href = "#home";
 
-const brand = element("div", "mission-brand", "MISSIONLE");
+  const brand = element("div", "mission-brand", "MISSIONLE");
   brand.append(element("span", "mission-brand-sub", "Flight deck"));
 
   const statsLink = element("button", "mission-stats", "Flight stats");
   statsLink.type = "button";
-  if (statsButton) statsLink.addEventListener("click", () => statsButton.click());
-  else statsLink.hidden = true;
+  if (statsButton) {
+    statsLink.addEventListener("click", () => statsButton.click());
+  } else {
+    statsLink.hidden = true;
+  }
 
   header.append(home, brand, statsLink);
-  masthead.insertBefore(header, play);
+  play.before(header);
 
   const flight = element("figure", "mission-flight");
   const caption = element("figcaption", "mission-flight-caption");
@@ -89,8 +94,7 @@ const brand = element("div", "mission-brand", "MISSIONLE");
   let frame = 0;
   let savedScroll = 0;
 
-  function syncRoute() {
-    const next = location.hash === "#play";
+  function setMission(next) {
     if (next === active) return;
 
     if (next) savedScroll = window.scrollY;
@@ -105,18 +109,45 @@ const brand = element("div", "mission-brand", "MISSIONLE");
         window.scrollTo(0, 0);
 
         const summary = document.getElementById("summary");
-        const question = document.getElementById("question-title");
         const target = summary && !summary.hidden
           ? document.getElementById("summary-title")
-          : question;
+          : document.getElementById("question-title");
 
-        if (target?.textContent.trim()) target.focus({ preventScroll: true });
-        else play.focus({ preventScroll: true });
+        if (target?.textContent.trim()) {
+          target.focus({ preventScroll: true });
+        } else {
+          play.focus({ preventScroll: true });
+        }
       } else {
         window.scrollTo(0, savedScroll);
         launch.focus({ preventScroll: true });
       }
     });
+  }
+
+  function syncRoute() {
+    setMission(location.hash === "#play");
+  }
+
+  function navigate(next) {
+    setMission(next);
+
+    const hash = next ? "#play" : "#home";
+    if (location.hash !== hash) location.hash = hash;
+  }
+
+  function handleLink(event, next) {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+    event.preventDefault();
+    navigate(next);
+  }
+
+  launch.addEventListener("click", event => handleLink(event, true));
+  home.addEventListener("click", event => handleLink(event, false));
+
+  for (const link of document.querySelectorAll('a[href="#play"]')) {
+    link.addEventListener("click", event => handleLink(event, true));
   }
 
   window.addEventListener("hashchange", syncRoute);
@@ -125,7 +156,7 @@ const brand = element("div", "mission-brand", "MISSIONLE");
     if (event.key !== "Escape" || !active || stats?.open || event.defaultPrevented) return;
 
     event.preventDefault();
-    location.hash = "home";
+    navigate(false);
   });
 
   window.addEventListener("resize", queueScene, { passive: true });
@@ -254,6 +285,7 @@ const brand = element("div", "mission-brand", "MISSIONLE");
     });
   }
 
+  lead.after(launchGroup);
   page.classList.add("mission-ready");
   syncRoute();
 })();
