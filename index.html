@@ -1,30 +1,29 @@
-<!-- index.html — Vervang je volledige index.html. Laat styles.css in dezelfde map staan. -->
-<!-- Het spel en de Gap Map staan nu in dit bestand. De bestaande spelvoortgang blijft op hetzelfde siteadres beschikbaar. -->
+<!-- index.html — Vervang alles vanaf <!doctype html> tot en met </dialog>. Laat de bestaande scripts daaronder staan. -->
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0c0d15">
-  <meta name="description" content="Paradox is a free daily quiz. Find two right answers and the widest gap across five different topics.">
+  <meta name="description" content="Missionle is a free daily quiz. Find two right answers and the widest gap across five different topics.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Paradox — The Daily Quiz of Differences">
-  <meta property="og:description" content="Five questions. Two right answers each. How far apart can you get them?">
-  <title>Paradox — The Daily Quiz of Differences</title>
+  <meta property="og:title" content="Missionle — A new mission. Every day.">
+  <meta property="og:description" content="Five questions. Two right answers each. Find the biggest gap in today’s mission.">
+  <title>Missionle — A new mission. Every day.</title>
   <link rel="stylesheet" href="./styles.css">
-<link rel="stylesheet" href="./mission.css">
-<script defer src="./mission.js"></script>
+  <link rel="stylesheet" href="./mission.css">
+  <script defer src="./mission.js"></script>
 </head>
 <body>
-  <a class="skip" href="#play">Skip to the quiz</a>
+  <a class="skip" href="#play">Skip to today's mission</a>
 
   <header class="top" id="home">
     <div class="wrap bar">
       <a class="brand" href="#home">
-        <span class="brand-mark" aria-hidden="true"></span>paradox<span class="brand-period" aria-hidden="true">.</span>
+        <span class="brand-mark" aria-hidden="true"></span>Missionle<span class="brand-period" aria-hidden="true">.</span>
       </a>
       <nav class="navigation" aria-label="Main navigation">
-        <a href="#play">Daily quiz</a>
+        <a href="#play">Today's mission</a>
         <a href="#how">How to play</a>
         <button class="outline stats-button" type="button" id="stats-open">
           <span class="stats-icon" aria-hidden="true"></span>My stats
@@ -37,7 +36,7 @@
     <div class="wrap masthead">
       <section class="intro" aria-labelledby="title">
         <p class="eyebrow"><span aria-hidden="true"></span>The daily quiz of differences</p>
-        <h1 id="title">Think in<br><em>extremes.</em></h1>
+        <h1 id="title">A new mission.<br><em>Every day.</em></h1>
         <p class="lead">Two answers can both be right and still be worlds apart. Find the widest gap in five questions across different topics.</p>
         <a class="how-link" href="#how">Learn the rules <span aria-hidden="true">↘</span></a>
 
@@ -58,23 +57,23 @@
       <section class="play" id="play" aria-labelledby="play-title" tabindex="-1">
         <div class="game-header">
           <div>
-            <p class="edition" id="edition">Daily quiz</p>
-            <h2 id="play-title">Today’s Paradox</h2>
+            <p class="edition" id="edition">Daily mission</p>
+            <h2 id="play-title">Today's mission</h2>
           </div>
           <div class="timer">
-            <span>Next quiz in</span>
+            <span>Next mission in</span>
             <time id="timer">—</time>
           </div>
         </div>
 
-        <noscript><p class="panel">Enable JavaScript to play the daily quiz.</p></noscript>
-        <p class="panel" id="game-load-status" role="status" hidden>Loading today’s quiz…</p>
+        <noscript><p class="panel">Enable JavaScript to launch the daily mission.</p></noscript>
+        <p class="panel" id="game-load-status" role="status" hidden>Loading today’s mission…</p>
 
         <div id="game" hidden>
           <div class="game-hud">
             <nav class="rounds" id="rounds" aria-label="Today’s questions"></nav>
             <div class="running-score" id="running-score" hidden>
-              <span>Today’s score</span>
+              <span>Mission score</span>
               <strong id="running-points">0 / 500</strong>
             </div>
           </div>
@@ -124,8 +123,8 @@
           </article>
 
           <article class="panel summary" id="summary" aria-labelledby="summary-title" hidden>
-            <p class="eyebrow"><span aria-hidden="true"></span>Daily quiz complete</p>
-            <h3 id="summary-title" tabindex="-1">Your final score</h3>
+            <p class="eyebrow"><span aria-hidden="true"></span>Mission complete</p>
+            <h3 id="summary-title" tabindex="-1">Mission score</h3>
             <p class="total" id="total"></p>
             <ul class="breakdown" id="breakdown"></ul>
             <div class="game-actions">
@@ -154,7 +153,7 @@
         </article>
         <article>
           <span class="step-icon step-track" aria-hidden="true"></span>
-          <h3>Finish the five</h3>
+          <h3>Complete the mission</h3>
           <p>Score up to 500 points, see the best pairs, and copy a result you can share without spoilers.</p>
         </article>
       </div>
@@ -165,19 +164,19 @@
       <div class="faq-list">
         <details>
           <summary>What topics come up?</summary>
-          <p>Each daily quiz covers five topics drawn from geography, words, football, food, mathematics, history, chemistry, technology, film, astronomy and calendars.</p>
+          <p>Each daily mission covers five topics drawn from geography, words, football, food, mathematics, history, chemistry, technology, film, astronomy and calendars.</p>
         </details>
         <details>
           <summary>How is a score calculated?</summary>
           <p>Your gap is divided by the best possible gap among the valid options and multiplied by 100. If you have half the best gap, you earn 50 points. Scores are rounded down to a whole point.</p>
         </details>
         <details>
-          <summary>When does the daily quiz reset?</summary>
+          <summary>When does the daily mission reset?</summary>
           <p>Everyone gets the same five questions at midnight UTC. The countdown above shows how long you have left to finish.</p>
         </details>
         <details>
           <summary>Can I come back later?</summary>
-          <p>Your locked-in answers and stats are saved in this browser when storage is available. You can resume the same quiz until the next reset.</p>
+          <p>Your locked-in answers and stats are saved in this browser when storage is available. You can resume the same mission until the next reset.</p>
         </details>
       </div>
     </section>
@@ -186,7 +185,7 @@
   <footer class="footer">
     <div class="wrap bar">
       <a class="brand" href="#home">
-        <span class="brand-mark" aria-hidden="true"></span>paradox<span class="brand-period" aria-hidden="true">.</span>
+        <span class="brand-mark" aria-hidden="true"></span>Missionle<span class="brand-period" aria-hidden="true">.</span>
       </a>
       <a class="back-top" href="#home">Back to top ↑</a>
     </div>
