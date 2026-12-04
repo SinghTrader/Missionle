@@ -1,854 +1,161 @@
+<!-- index.html — Vervang je bestaande index.html. Zet styles.css en game.js in dezelfde GitHub-map. -->
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090b14">
-  <meta name="description" content="Play Paradox, a free daily space puzzle. Pick two planets that fit the rule and find the biggest gap between them.">
-  <title>Paradox — The Daily Space Puzzle</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      --background: #090b14;
-      --surface: #121725;
-      --line: #2c344a;
-      --text: #f3f5ff;
-      --muted: #a7b0c9;
-      --mint: #a7f6d2;
-      --ink: #09241b;
-      --pink: #ffb7bd;
-      --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      color: var(--text);
-      background: var(--background);
-    }
-
-    *, *::before, *::after { box-sizing: border-box; }
-
-    body {
-      display: flex;
-      flex-direction: column;
-      min-height: 100vh;
-      margin: 0;
-      background: radial-gradient(ellipse at 9% 42%, #171a39 0%, transparent 54%);
-    }
-
-    button, select, textarea { font: inherit; }
-    button { cursor: pointer; }
-    a { color: inherit; }
-    :focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; }
-    [hidden] { display: none !important; }
-    .wrap { width: min(1120px, calc(100% - 64px)); margin-inline: auto; }
-
-    .site-header { border-bottom: 1px solid #22273a; }
-
-    .header-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      min-height: 74px;
-      gap: 12px;
-    }
-
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 11px;
-      font-size: 15px;
-      font-weight: 850;
-      letter-spacing: .16em;
-      text-decoration: none;
-    }
-
-    .brand-mark {
-      position: relative;
-      display: grid;
-      width: 31px;
-      height: 31px;
-      place-items: center;
-      color: var(--mint);
-    }
-
-    .brand-mark::before {
-      position: absolute;
-      width: 31px;
-      height: 13px;
-      border: 1px solid currentColor;
-      border-radius: 50%;
-      content: "";
-      transform: rotate(-37deg);
-    }
-
-    .brand-mark::after {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: currentColor;
-      content: "";
-      box-shadow: 0 0 13px #a7f6d270;
-    }
-
-    .header-actions { display: flex; gap: 8px; }
-
-    .quiet {
-      min-height: 40px;
-      padding: 8px 13px;
-      border: 1px solid transparent;
-      border-radius: 8px;
-      color: var(--muted);
-      background: transparent;
-      font-size: .88rem;
-      font-weight: 650;
-    }
-
-    .quiet:hover {
-      color: var(--text);
-      border-color: var(--line);
-      background: #151a2a;
-    }
-
-    .layout {
-      display: grid;
-      grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
-      align-items: center;
-      gap: clamp(32px, 5vw, 72px);
-      flex: 1;
-      padding-block: clamp(36px, 7vh, 76px);
-    }
-
-    .eyebrow {
-      margin: 0;
-      color: var(--mint);
-      font: 650 .77rem/1.5 var(--mono);
-      letter-spacing: .13em;
-      text-transform: uppercase;
-    }
-
-    h1 {
-      margin: 12px 0 15px;
-      font-size: clamp(3.75rem, 8.3vw, 7.45rem);
-      line-height: .96;
-      font-weight: 850;
-      letter-spacing: -.085em;
-    }
-
-    .intro {
-      max-width: 29ch;
-      margin: 0;
-      color: #c8cfe1;
-      font-size: clamp(1.05rem, 2vw, 1.27rem);
-      line-height: 1.5;
-    }
-
-    .space-art {
-      position: relative;
-      isolation: isolate;
-      height: clamp(180px, 25vw, 285px);
-      margin-top: 20px;
-      overflow: hidden;
-      background: radial-gradient(ellipse at 45% 56%, #6750b52a, transparent 62%);
-    }
-
-    .stars, .orbit, .planet, .small-moon { position: absolute; }
-
-    .stars {
-      inset: 0;
-      background-image:
-        radial-gradient(circle at 8% 55%, #c2d5ff 1px, transparent 2px),
-        radial-gradient(circle at 17% 28%, #abafd7 1px, transparent 2px),
-        radial-gradient(circle at 23% 81%, #727eaf 1px, transparent 2px),
-        radial-gradient(circle at 37% 14%, #e1dcff 1px, transparent 2px),
-        radial-gradient(circle at 64% 91%, #b9b9e8 1px, transparent 2px),
-        radial-gradient(circle at 69% 18%, #747eae 1px, transparent 2px),
-        radial-gradient(circle at 83% 26%, #d2e8fc 1px, transparent 2px),
-        radial-gradient(circle at 88% 73%, #b7c1e9 1px, transparent 2px),
-        radial-gradient(circle at 94% 46%, #737daa 1px, transparent 2px);
-    }
-
-    .orbit {
-      top: 54%;
-      left: 47%;
-      width: 83%;
-      height: 39%;
-      border: 1px solid #aeb2fb64;
-      border-radius: 50%;
-      transform: translate(-50%, -50%) rotate(-24deg);
-    }
-
-    .orbit-outer { width: 95%; height: 55%; border-color: #9c9ee630; }
-    .orbit-front { z-index: 2; clip-path: inset(50% 0 0); border-color: #d3caef9e; }
-
-    .planet {
-      z-index: 1;
-      top: 54%;
-      left: 47%;
-      width: clamp(110px, 17vw, 202px);
-      aspect-ratio: 1;
-      border-radius: 50%;
-      transform: translate(-50%, -50%);
-      background:
-        repeating-linear-gradient(163deg, #daccff20 0%, transparent 7%, #5e509560 13%, #ece5ff26 16%),
-        radial-gradient(circle at 30% 23%, #e8dbff, #a487db 30%, #5e4d9b 52%, #241e53 73%, #0c0e23 91%);
-      box-shadow: inset -15px -18px 32px #080919c9, inset 3px 4px 11px #d4bcff7a,
-        -3px -4px 36px #a88cf953;
-    }
-
-    .small-moon {
-      z-index: 3;
-      top: 27%;
-      left: 77%;
-      width: clamp(11px, 1.65vw, 20px);
-      aspect-ratio: 1;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 26%, #e3fff4, #83dcbf 33%, #24594e 75%);
-      box-shadow: 0 0 18px #83dcbf69;
-    }
-
-    .game {
-      min-width: 0;
-      padding: clamp(20px, 3.5vw, 36px);
-      border: 1px solid var(--line);
-      border-radius: 22px;
-      background: linear-gradient(150deg, #181c30, var(--surface) 44%);
-      box-shadow: 0 22px 65px #0005;
-    }
-
-    .game-meta, .game-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px 16px;
-      color: var(--muted);
-      font: .75rem/1.5 var(--mono);
-    }
-
-    .game-meta {
-      padding-bottom: 18px;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .daily {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--mint);
-      font-weight: 700;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-    }
-
-    .daily::before {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: currentColor;
-      box-shadow: 0 0 10px #a7f6d273;
-      content: "";
-    }
-
-    h2 {
-      font-size: clamp(1.55rem, 3.4vw, 2.15rem);
-      line-height: 1.15;
-      letter-spacing: -.035em;
-    }
-
-    .game h2 { margin: 23px 0 9px; }
-    .goal { margin: 0 0 23px; color: var(--muted); line-height: 1.5; }
-    .answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    label { color: var(--muted); font-size: .82rem; font-weight: 650; }
-
-    select {
-      display: block;
-      width: 100%;
-      min-height: 50px;
-      margin-top: 7px;
-      padding: 8px;
-      border: 1px solid #3b4661;
-      border-radius: 9px;
-      background: #0e1321;
-      color: var(--text);
-      font-size: 1rem;
-    }
-
-    select:hover { border-color: #8493b0; }
-    select[aria-invalid="true"] { border-color: var(--pink); }
-    .feedback { margin: 10px 0 0; color: var(--pink); font-size: .88rem; line-height: 1.5; }
-    .feedback:empty { margin: 0; }
-
-    .primary {
-      width: 100%;
-      min-height: 49px;
-      margin-top: 17px;
-      padding: 10px 14px;
-      border: 0;
-      border-radius: 9px;
-      color: var(--ink);
-      background: var(--mint);
-      font-weight: 800;
-    }
-
-    .primary:hover { background: #c7ffe6; }
-    .game-footer { margin-top: 20px; padding-top: 15px; border-top: 1px solid var(--line); }
-    .game-footer time { color: var(--text); font-variant-numeric: tabular-nums; }
-    .score-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; }
-
-    .score-row strong {
-      color: var(--mint);
-      font-size: 3.5rem;
-      line-height: 1;
-      letter-spacing: -.07em;
-    }
-
-    .score-row span { color: var(--muted); font: .85rem var(--mono); }
-
-    .score-track {
-      height: 7px;
-      margin: 14px 0 17px;
-      overflow: hidden;
-      border-radius: 8px;
-      background: #2a3249;
-    }
-
-    .score-track div { height: 100%; background: linear-gradient(90deg, #9daaef, var(--mint)); }
-    .result-text { margin: 7px 0; color: #d7dded; font-size: .92rem; line-height: 1.5; }
-
-    .site-footer {
-      padding-block: 21px;
-      border-top: 1px solid #22273a;
-      color: var(--muted);
-      font-size: .83rem;
-    }
-
-    .footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 22px; }
-    .site-footer a { text-underline-offset: 3px; }
-
-    dialog {
-      width: min(440px, calc(100% - 32px));
-      max-height: calc(100% - 32px);
-      padding: 24px;
-      border: 1px solid #414a63;
-      border-radius: 16px;
-      color: var(--text);
-      background: #161c2c;
-      box-shadow: 0 20px 70px #0009;
-    }
-
-    dialog::backdrop { background: #070a13c9; }
-    .dialog-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-    .dialog-header h2 { margin: 0; }
-    dialog p, dialog li { color: #c8cfe1; line-height: 1.55; }
-    dialog ol { padding-left: 21px; }
-    dialog li + li { margin-top: 7px; }
-    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 20px 0 0; }
-    .stats div { padding: 12px; border: 1px solid var(--line); border-radius: 9px; }
-    .stats dt { color: var(--muted); font-size: .82rem; }
-    .stats dd { margin: 4px 0 0; color: var(--mint); font-size: 1.5rem; font-weight: 780; }
-
-    textarea {
-      width: 100%;
-      min-height: 115px;
-      padding: 10px;
-      border: 1px solid #3b4661;
-      border-radius: 8px;
-      color: var(--text);
-      background: #0e1321;
-      resize: vertical;
-    }
-
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-
-    @media (max-width: 760px) {
-      .wrap { width: calc(100% - 32px); }
-      .layout { grid-template-columns: 1fr; gap: 24px; padding-block: 28px 40px; }
-      .intro-panel { position: relative; isolation: isolate; min-height: 142px; }
-      .intro-panel > :not(.space-art) { position: relative; z-index: 2; }
-      .intro { max-width: 26ch; }
-
-      .space-art {
-        position: absolute;
-        z-index: 1;
-        top: -18px;
-        right: 0;
-        width: min(37%, 190px);
-        height: 125px;
-        margin: 0;
-        opacity: .8;
-        pointer-events: none;
-      }
-
-      .planet { width: clamp(55px, 12vw, 86px); }
-      .header-inner { min-height: 62px; }
-    }
-
-    @media (max-width: 390px) {
-      .space-art { display: none; }
-      .brand { gap: 6px; font-size: .78rem; }
-      .header-actions { gap: 1px; }
-      .quiet { padding-inline: 8px; }
-    }
-  </style>
+  <meta name="theme-color" content="#0b101a">
+  <meta name="description" content="Play Paradox, the free daily quiz where two right answers are just the beginning. Find the biggest gap across five different topics every day.">
+  <title>Paradox — The Daily Quiz of Differences</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="game.js"></script>
 </head>
 <body>
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="brand" href="#page-title" aria-label="Paradox home">
-        <span class="brand-mark" aria-hidden="true"></span>PARADOX
-      </a>
-
-      <nav class="header-actions" aria-label="Game information">
-        <button class="quiet" type="button" data-dialog="help">How to play</button>
-        <button class="quiet" type="button" data-dialog="stats">Stats</button>
+  <header class="top">
+    <div class="wrap bar">
+      <a class="brand" href="#home"><i aria-hidden="true"></i>PARADOX</a>
+      <nav aria-label="Main navigation">
+        <a href="#how">How to play</a>
+        <button class="outline" type="button" id="stats-open">My stats</button>
       </nav>
     </div>
   </header>
 
-  <main class="wrap layout">
-    <section class="intro-panel" aria-labelledby="page-title">
-      <p class="eyebrow">The daily space puzzle</p>
-      <h1 id="page-title">Paradox</h1>
-      <p class="intro">Two right answers. Find the biggest difference.</p>
-
-      <div class="space-art" aria-hidden="true">
-        <div class="stars"></div>
-        <div class="orbit orbit-outer"></div>
-        <div class="orbit"></div>
-        <div class="planet"></div>
-        <div class="orbit orbit-front"></div>
-        <div class="small-moon"></div>
+  <main id="home">
+    <section class="wrap hero" aria-labelledby="title">
+      <div>
+        <p class="label">The daily quiz of differences</p>
+        <h1 id="title">Two right answers.<br><em>How far apart?</em></h1>
+        <p class="intro">Pick two answers that fit the rule, then aim for the biggest gap. Five questions across different topics, every day.</p>
+        <a class="button" href="#play">Play today’s quiz <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="orbit-art" aria-hidden="true">
+        <div class="starfield"></div>
+        <div class="arc arc-outer"></div>
+        <div class="arc"></div>
+        <div class="world"></div>
+        <div class="arc arc-front"></div>
+        <div class="satellite"></div>
       </div>
     </section>
 
-    <section class="game" aria-labelledby="puzzle-title">
-      <div class="game-meta">
-        <span class="daily" id="puzzle-number">Daily puzzle</span>
-        <time id="puzzle-date"></time>
+    <section class="wrap play" id="play" aria-labelledby="play-title">
+      <div class="section-top">
+        <div>
+          <p class="label" id="edition">Daily quiz</p>
+          <h2 id="play-title">Today’s Paradox</h2>
+        </div>
+        <div class="timer">
+          <span>Next quiz in</span>
+          <time id="timer">—</time>
+        </div>
       </div>
 
-      <h2 id="puzzle-title">Today’s puzzle</h2>
-      <p class="goal" id="puzzle-goal"></p>
+      <noscript><p class="panel">Enable JavaScript to play the daily quiz.</p></noscript>
 
-      <noscript><p>Enable JavaScript to play the daily puzzle.</p></noscript>
+      <div id="game" hidden>
+        <nav class="rounds" id="rounds" aria-label="Today’s questions"></nav>
 
-      <form id="game-form" hidden>
-        <div class="answers">
-          <label for="answer-one">
-            Planet 1
-            <select id="answer-one" aria-describedby="feedback">
-              <option value="">Choose a planet</option>
-            </select>
-          </label>
-          <label for="answer-two">
-            Planet 2
-            <select id="answer-two" aria-describedby="feedback">
-              <option value="">Choose a planet</option>
-            </select>
-          </label>
-        </div>
+        <article class="panel question" id="question-panel" aria-labelledby="question-title">
+          <div class="question-meta">
+            <span class="topic" id="topic"></span>
+            <span id="question-number"></span>
+          </div>
+          <h3 id="question-title" tabindex="-1"></h3>
+          <p class="goal" id="goal"></p>
+          <p class="context" id="context" hidden></p>
+          <div class="options" id="options" role="group" aria-labelledby="question-title"></div>
 
-        <p class="feedback" id="feedback" role="status"></p>
-        <button class="primary" type="submit">Lock in my answers</button>
-      </form>
+          <div class="game-actions" id="answer-actions">
+            <span id="selection-count" class="muted" role="status">0 of 2 selected</span>
+            <button type="button" class="button" id="submit" disabled>Lock in answers</button>
+          </div>
+          <p id="feedback" class="feedback" role="status"></p>
 
-      <section id="result" aria-label="Puzzle result" hidden>
-        <div class="score-row" id="score" tabindex="-1">
-          <strong id="score-number"></strong><span> / 100 points</span>
-        </div>
+          <div id="reveal" class="reveal" hidden>
+            <div class="score" id="round-score" tabindex="-1"></div>
+            <p id="your-pair"></p>
+            <p id="best-pair"></p>
+            <div class="game-actions">
+              <a id="source" hidden target="_blank" rel="noopener noreferrer">Data source ↗</a>
+              <button type="button" class="button" id="advance"></button>
+            </div>
+          </div>
+        </article>
 
-        <div class="score-track" aria-hidden="true"><div id="score-fill"></div></div>
-        <p class="result-text" id="your-pair"></p>
-        <p class="result-text" id="best-pair"></p>
-        <button class="primary" id="share-result" type="button">Copy spoiler-free result</button>
-        <span class="sr-only" id="share-status" role="status"></span>
-      </section>
-
-      <div class="game-footer">
-        <span>Next puzzle in <time id="countdown"></time></span>
-        <span>Resets at 00:00 UTC</span>
+        <article class="panel summary" id="summary" aria-labelledby="summary-title" hidden>
+          <p class="label">Daily quiz complete</p>
+          <h3 id="summary-title" tabindex="-1">Your final score</h3>
+          <p class="total" id="total"></p>
+          <ul class="breakdown" id="breakdown"></ul>
+          <div class="game-actions">
+            <button type="button" class="outline" id="review">Review answers</button>
+            <button type="button" class="button" id="share">Copy result</button>
+          </div>
+          <p class="muted" id="share-status" role="status"></p>
+          <textarea id="share-text" rows="4" aria-label="Your shareable score" readonly hidden></textarea>
+        </article>
       </div>
+    </section>
+
+    <section class="wrap guide" id="how" aria-labelledby="how-title">
+      <h2 id="how-title">How to play</h2>
+      <div class="steps">
+        <article>
+          <span aria-hidden="true">01</span>
+          <h3>Find two matches</h3>
+          <p>Each question gives you a rule and eight options. Pick two different options that both fit.</p>
+        </article>
+        <article>
+          <span aria-hidden="true">02</span>
+          <h3>Stretch the gap</h3>
+          <p>Look at what the question measures. The widest gap between two matching options earns 100 points.</p>
+        </article>
+        <article>
+          <span aria-hidden="true">03</span>
+          <h3>Finish all five</h3>
+          <p>Score up to 500 points, see the best pairs, and share your total without revealing any answers.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="wrap faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Quick answers</h2>
+      <details>
+        <summary>What topics appear in Paradox?</summary>
+        <p>Topics rotate through geography, words, football, food, mathematics, history, chemistry, technology, film, astronomy and calendars.</p>
+      </details>
+      <details>
+        <summary>What happens if I submit an invalid pair?</summary>
+        <p>Paradox tells you which choice fails the rule, and you can try again. Your first valid pair locks in your score for that question.</p>
+      </details>
+      <details>
+        <summary>When does the daily quiz reset?</summary>
+        <p>Everyone gets the same five questions at midnight UTC. The countdown above shows how long you have left to finish.</p>
+      </details>
+      <details>
+        <summary>Where are my scores saved?</summary>
+        <p>Progress and stats are stored in this browser. You can close the page and resume the quiz later on the same device if browser storage is enabled.</p>
+      </details>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="wrap footer-inner">
-      <span>Paradox · A free daily game</span>
-      <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/">Planet data from NASA</a>
+  <footer class="footer">
+    <div class="wrap bar">
+      <span>Paradox · A free daily quiz</span>
+      <a href="#home">Back to top ↑</a>
     </div>
   </footer>
 
-  <dialog id="help-dialog" aria-labelledby="help-title">
-    <div class="dialog-header">
-      <h2 id="help-title">How to play</h2>
-      <form method="dialog"><button class="quiet">Close</button></form>
+  <dialog id="stats" aria-labelledby="stats-title">
+    <div class="dialog-top">
+      <h2 id="stats-title">My stats</h2>
+      <form method="dialog"><button class="outline" autofocus>Close</button></form>
     </div>
-
-    <ol>
-      <li>Pick two different planets that both fit the daily rule.</li>
-      <li>Try to maximize the difference in the measurement shown beneath the rule.</li>
-      <li>Lock in your pair. You can correct an invalid answer. Your first valid pair is final.</li>
-    </ol>
-
-    <p>A perfect pair earns 100 points. A gap half as big earns 50. A new puzzle starts at midnight UTC.</p>
+    <dl id="numbers" class="stats-grid"></dl>
+    <h3>Last seven days</h3>
+    <ul class="history" id="history"></ul>
+    <p class="muted" id="storage-note"></p>
   </dialog>
-
-  <dialog id="stats-dialog" aria-labelledby="stats-title">
-    <div class="dialog-header">
-      <h2 id="stats-title">Your stats</h2>
-      <form method="dialog"><button class="quiet">Close</button></form>
-    </div>
-
-    <dl class="stats">
-      <div><dt>Played</dt><dd id="stat-played">0</dd></div>
-      <div><dt>Best score</dt><dd id="stat-best">—</dd></div>
-      <div><dt>Current streak</dt><dd id="stat-current">0</dd></div>
-      <div><dt>Longest streak</dt><dd id="stat-longest">0</dd></div>
-    </dl>
-
-    <p id="stats-note">Your results are saved in this browser.</p>
-  </dialog>
-
-  <dialog id="share-dialog" aria-labelledby="share-title">
-    <div class="dialog-header">
-      <h2 id="share-title">Share result</h2>
-      <form method="dialog"><button class="quiet">Close</button></form>
-    </div>
-
-    <p>Select and copy your spoiler-free result.</p>
-    <textarea id="share-text" aria-label="Your spoiler-free result" readonly></textarea>
-  </dialog>
-
-  <script>
-    "use strict";
-
-    // Data: https://nssdc.gsfc.nasa.gov/planetary/factsheet/
-    // Orbital distances are in millions of kilometers. Axial tilt is in degrees.
-    const planets = {
-      Mercury: { diameter: 4879, density: 5429, gravity: 3.7, orbit: 88, speed: 47.4, tilt: 0.034, temperature: 167, distance: 57.9, rings: false },
-      Venus: { diameter: 12104, density: 5243, gravity: 8.9, orbit: 224.7, speed: 35, tilt: 177.4, temperature: 464, distance: 108.2, rings: false },
-      Earth: { diameter: 12756, density: 5514, gravity: 9.8, orbit: 365.2, speed: 29.8, tilt: 23.4, temperature: 15, distance: 149.6, rings: false },
-      Mars: { diameter: 6792, density: 3934, gravity: 3.7, orbit: 687, speed: 24.1, tilt: 25.2, temperature: -65, distance: 228, rings: false },
-      Jupiter: { diameter: 142984, density: 1326, gravity: 23.1, orbit: 4331, speed: 13.1, tilt: 3.1, temperature: -110, distance: 778.5, rings: true },
-      Saturn: { diameter: 120536, density: 687, gravity: 9, orbit: 10747, speed: 9.7, tilt: 26.7, temperature: -140, distance: 1432, rings: true },
-      Uranus: { diameter: 51118, density: 1270, gravity: 8.7, orbit: 30589, speed: 6.8, tilt: 97.8, temperature: -195, distance: 2867, rings: true },
-      Neptune: { diameter: 49528, density: 1638, gravity: 11, orbit: 59800, speed: 5.4, tilt: 28.3, temperature: -200, distance: 4515, rings: true }
-    };
-
-    const measurements = {
-      diameter: { label: "diameter", unit: "km" },
-      density: { label: "average density", unit: "kg/m³" },
-      gravity: { label: "gravity", unit: "m/s²" },
-      orbit: { label: "orbital period", unit: "days" },
-      speed: { label: "orbital speed", unit: "km/s" },
-      tilt: { label: "axial tilt", unit: "°" },
-      temperature: { label: "average temperature", unit: "°C" },
-      distance: { label: "average distance from the Sun", unit: "million km" }
-    };
-
-    // Keep this order and the launch date stable so published puzzle numbers agree.
-    const puzzles = [
-      { rule: "Pick two planets with rings.", accepts: p => p.rings, metric: "diameter" },
-      { rule: "Pick two planets with no rings.", accepts: p => !p.rings, metric: "temperature" },
-      { rule: "Pick two planets with years longer than Earth’s.", accepts: p => p.orbit > planets.Earth.orbit, metric: "tilt" },
-      { rule: "Pick two planets smaller than Earth.", accepts: p => p.diameter < planets.Earth.diameter, metric: "speed" },
-      { rule: "Pick two planets with rings.", accepts: p => p.rings, metric: "density" },
-      { rule: "Pick two planets with weaker gravity than Earth.", accepts: p => p.gravity < planets.Earth.gravity, metric: "orbit" },
-      { rule: "Pick two planets farther from the Sun than Earth.", accepts: p => p.distance > planets.Earth.distance, metric: "gravity" },
-      { rule: "Pick two planets whose average temperatures are below freezing.", accepts: p => p.temperature < 0, metric: "diameter" },
-      { rule: "Pick two planets that orbit faster than Mars.", accepts: p => p.speed > planets.Mars.speed, metric: "tilt" },
-      { rule: "Pick two planets larger than Earth.", accepts: p => p.diameter > planets.Earth.diameter, metric: "distance" },
-      { rule: "Pick two planets with no rings.", accepts: p => !p.rings, metric: "gravity" },
-      { rule: "Pick two planets with weaker gravity than Earth.", accepts: p => p.gravity < planets.Earth.gravity, metric: "temperature" }
-    ];
-
-    const dayMs = 86_400_000;
-    const launchDay = Math.floor(Date.UTC(2026, 11, 3) / dayMs);
-    const dateFormat = new Intl.DateTimeFormat("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-      timeZone: "UTC"
-    });
-    const numberFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 3 });
-
-    const $ = id => document.getElementById(id);
-    const form = $("game-form");
-    const fields = [$("answer-one"), $("answer-two")];
-    const storageKey = "paradox.daily.results.v1";
-    const memoryResults = {};
-
-    let activeDay;
-    let activePuzzle;
-    let puzzleNumber;
-    let storageAvailable = true;
-
-    for (const field of fields) {
-      for (const name of Object.keys(planets)) {
-        field.add(new Option(name, name));
-      }
-      field.addEventListener("change", clearFeedback);
-    }
-
-    function getResults() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
-        return { ...memoryResults, ...saved };
-      } catch {
-        storageAvailable = false;
-        return { ...memoryResults };
-      }
-    }
-
-    function saveResult(day, entry) {
-      const results = getResults();
-      memoryResults[day] = entry;
-      results[day] = entry;
-
-      try {
-        localStorage.setItem(storageKey, JSON.stringify(results));
-      } catch {
-        storageAvailable = false;
-      }
-    }
-
-    function clearFeedback() {
-      $("feedback").textContent = "";
-      fields.forEach(field => field.removeAttribute("aria-invalid"));
-    }
-
-    function setFeedback(message, invalidFields) {
-      $("feedback").textContent = message;
-      invalidFields.forEach(field => field.setAttribute("aria-invalid", "true"));
-      invalidFields[0].focus();
-    }
-
-    function formatValue(value, unit) {
-      return numberFormat.format(value) + (unit === "°" ? "" : " ") + unit;
-    }
-
-    function evaluate(pair, puzzle) {
-      const eligibleNames = Object.keys(planets).filter(name => puzzle.accepts(planets[name]));
-      const value = name => planets[name][puzzle.metric];
-      const sorted = eligibleNames.sort((a, b) => value(a) - value(b));
-      const low = sorted[0];
-      const high = sorted[sorted.length - 1];
-      const max = value(high) - value(low);
-      const gap = Math.abs(value(pair[0]) - value(pair[1]));
-      const score = Math.floor(gap / max * 100);
-
-      return { pair, score, gap, max, low, high, values: pair.map(value) };
-    }
-
-    function showResult(entry, focus = false) {
-      const { unit } = measurements[activePuzzle.metric];
-      const { pair, score, gap, max, low, high, values } = entry;
-
-      form.hidden = true;
-      $("result").hidden = false;
-      $("score-number").textContent = score;
-      $("score").setAttribute("aria-label", score + " out of 100 points");
-      $("score-fill").style.width = score + "%";
-      $("your-pair").textContent =
-        pair[0] + " (" + formatValue(values[0], unit) + ") and " +
-        pair[1] + " (" + formatValue(values[1], unit) + ") · Gap: " + formatValue(gap, unit);
-      $("best-pair").textContent =
-        "Best possible: " + low + " and " + high + " · Gap: " + formatValue(max, unit);
-
-      resetShareButton();
-
-      if (focus) $("score").focus();
-    }
-
-    function renderDay(day) {
-      activeDay = day;
-      const offset = Math.max(0, day - launchDay);
-      puzzleNumber = offset + 1;
-      activePuzzle = puzzles[offset % puzzles.length];
-
-      const date = new Date(day * dayMs);
-      $("puzzle-number").textContent = "Daily puzzle #" + String(puzzleNumber).padStart(3, "0");
-      $("puzzle-date").dateTime = date.toISOString().slice(0, 10);
-      $("puzzle-date").textContent = dateFormat.format(date);
-      $("puzzle-title").textContent = activePuzzle.rule;
-      $("puzzle-goal").textContent =
-        "Find the biggest difference in " + measurements[activePuzzle.metric].label + ".";
-
-      form.reset();
-      clearFeedback();
-
-      const entry = getResults()[day];
-      if (entry) {
-        showResult(entry);
-      } else {
-        $("result").hidden = true;
-        form.hidden = false;
-      }
-
-      if ($("stats-dialog").open) renderStats();
-    }
-
-    function tick() {
-      const now = Date.now();
-      const day = Math.floor(now / dayMs);
-
-      if (day !== activeDay) renderDay(day);
-
-      const secondsLeft = Math.ceil(((day + 1) * dayMs - now) / 1000);
-      const hours = Math.floor(secondsLeft / 3600);
-      const minutes = Math.floor(secondsLeft % 3600 / 60);
-      const seconds = secondsLeft % 60;
-      const time = [hours, minutes, seconds].map(part => String(part).padStart(2, "0")).join(":");
-
-      $("countdown").dateTime = "PT" + secondsLeft + "S";
-      $("countdown").textContent = time;
-    }
-
-    form.addEventListener("submit", event => {
-      event.preventDefault();
-
-      const day = activeDay;
-      tick();
-
-      if (day !== activeDay) {
-        if (!form.hidden) {
-          $("feedback").textContent = "A new puzzle just started. Choose your planets for today.";
-          fields[0].focus();
-        }
-        return;
-      }
-
-      const saved = getResults()[day];
-      if (saved) {
-        showResult(saved, true);
-        return;
-      }
-
-      clearFeedback();
-
-      const missing = fields.filter(field => !field.value);
-      if (missing.length) {
-        setFeedback("Choose a planet in each field.", missing);
-        return;
-      }
-
-      if (fields[0].value === fields[1].value) {
-        setFeedback("Choose two different planets.", [fields[1]]);
-        return;
-      }
-
-      const invalid = fields.filter(field => !activePuzzle.accepts(planets[field.value]));
-      if (invalid.length) {
-        const names = invalid.map(field => field.value);
-        const message = names.length === 2
-          ? names.join(" and ") + " do not fit today’s rule."
-          : names[0] + " does not fit today’s rule.";
-
-        setFeedback(message, invalid);
-        return;
-      }
-
-      const entry = evaluate(fields.map(field => field.value), activePuzzle);
-      saveResult(day, entry);
-      showResult(entry, true);
-    });
-
-    function renderStats() {
-      const results = getResults();
-      const days = Object.keys(results).map(Number).sort((a, b) => a - b);
-      let longest = 0;
-      let run = 0;
-      let previous;
-
-      for (const day of days) {
-        run = day === previous + 1 ? run + 1 : 1;
-        longest = Math.max(longest, run);
-        previous = day;
-      }
-
-      const lastPlayed = days.at(-1);
-      const current = lastPlayed === activeDay || lastPlayed === activeDay - 1 ? run : 0;
-
-      $("stat-played").textContent = days.length;
-      $("stat-best").textContent = days.length ? Math.max(...days.map(day => results[day].score)) : "—";
-      $("stat-current").textContent = current;
-      $("stat-longest").textContent = longest;
-      $("stats-note").textContent = storageAvailable
-        ? "Your results are saved in this browser."
-        : "Browser storage is unavailable. Results may reset when you close or reload this page.";
-    }
-
-    for (const button of document.querySelectorAll("[data-dialog]")) {
-      button.addEventListener("click", () => {
-        if (button.dataset.dialog === "stats") {
-          tick();
-          renderStats();
-        }
-
-        $(button.dataset.dialog + "-dialog").showModal();
-      });
-    }
-
-    function resetShareButton() {
-      $("share-result").textContent = "Copy spoiler-free result";
-      $("share-status").textContent = "";
-    }
-
-    $("share-result").addEventListener("click", async () => {
-      const day = activeDay;
-      tick();
-
-      if (activeDay !== day) return;
-
-      const entry = getResults()[day];
-      if (!entry) return;
-
-      const filled = Math.round(entry.score / 10);
-      const meter = "🟩".repeat(filled) + "⬛".repeat(10 - filled);
-      const lines = [
-        "Paradox #" + String(puzzleNumber).padStart(3, "0") + " · " + entry.score + "/100",
-        meter
-      ];
-
-      if (location.protocol === "https:" || location.protocol === "http:") {
-        const url = new URL(location.pathname, location.origin);
-        lines.push(url.href);
-      }
-
-      const shareText = lines.join("\n");
-
-      try {
-        await navigator.clipboard.writeText(shareText);
-
-        if (activeDay === day) {
-          $("share-result").textContent = "Result copied";
-          $("share-status").textContent = "Your result was copied to the clipboard.";
-        }
-      } catch {
-        if (activeDay !== day || $("share-dialog").open) return;
-
-        $("share-text").value = shareText;
-        $("share-dialog").showModal();
-        $("share-text").focus();
-        $("share-text").select();
-      }
-    });
-
-    window.addEventListener("storage", event => {
-      if (event.key === storageKey || event.key === null) renderDay(activeDay);
-    });
-
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) tick();
-    });
-
-    tick();
-    setInterval(tick, 1000);
-  </script>
 </body>
 </html>
