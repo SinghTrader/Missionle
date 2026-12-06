@@ -1,76 +1,150 @@
+<!-- privacy.html — Vervang het volledige bestand in GitHub. -->
+<!-- Vul je eigen naam en e-mailadres in. Zorg dat mission-background.png,
+     missionle-logo.png en styles.css in dezelfde map staan. -->
+
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0a0a16">
+  <meta name="theme-color" content="#101027">
   <meta name="description" content="Learn how Missionle stores your game progress and handles privacy.">
+
   <title>Privacy · Missionle</title>
+
   <link rel="icon" type="image/png" href="./missionle-logo.png">
   <link rel="stylesheet" href="./styles.css">
 
   <style>
-    .privacy-page {
-      width: min(680px, calc(100% - 32px));
-      padding-block: 35px 52px;
+    :root {
+      --notice-paper: #ece5f3;
+      --notice-ink: #271d38;
+      --notice-muted: #51425f;
+      --notice-accent: #573575;
+      --notice-rule: #c9b9d8;
     }
 
-    .privacy-header { margin-bottom: 22px; }
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      isolation: isolate;
+      background: #101027;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      z-index: -1;
+      inset: -10px;
+      background:
+        linear-gradient(180deg, #0b0b2052, #0b0b2066),
+        url("./mission-background.png") center / cover no-repeat;
+      filter: blur(3px);
+      pointer-events: none;
+    }
+
+    .top {
+      background: #141127f0;
+      border-bottom: 2px solid #625389;
+    }
+
+    .top .wrap {
+      width: min(840px, calc(100% - 32px));
+    }
+
+    .privacy-brand-icon {
+      flex: 0 0 auto;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+
+    .top .back-top {
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      padding: 6px 10px;
+      border: 1px solid #a48bc8;
+      background: #231938;
+      color: #f0e2ff;
+      font: 700 .74rem/1.3 var(--mono);
+      text-decoration: none;
+      box-shadow: 2px 2px #0e0a1c;
+    }
+
+    .top .back-top:hover {
+      background: #3a2854;
+    }
+
+    main.privacy-page {
+      width: min(720px, calc(100% - 38px));
+      margin: clamp(24px, 6vw, 65px) auto;
+      padding: clamp(16px, 4vw, 35px);
+      color: var(--notice-ink);
+      background:
+        radial-gradient(circle, #57357513 0 1px, transparent 1.4px) 0 0 / 8px 8px,
+        var(--notice-paper);
+      border: 2px solid #2e2043;
+      box-shadow:
+        inset 0 0 0 3px #f7effc,
+        inset 0 0 0 5px #b19cc6,
+        0 4px #a88fc1,
+        6px 9px #0a0719c9;
+    }
+
+    .privacy-header {
+      margin-bottom: 14px;
+      padding: 10px 0 17px;
+      border-bottom: 2px solid var(--notice-accent);
+    }
 
     .privacy-page h1 {
-      margin-block: 8px;
-      font: 800 clamp(2rem, 7vw, 3.5rem)/1.08 var(--mono);
+      margin-bottom: 7px;
+      color: var(--notice-ink);
+      font: 900 clamp(2.2rem, 8vw, 4rem)/1 var(--mono);
       letter-spacing: -.08em;
     }
 
-    .privacy-page h2 {
-      margin-bottom: 6px;
-      color: var(--mint);
-      font: 750 1rem/1.35 var(--mono);
+    .privacy-header > p:first-of-type {
+      color: var(--notice-accent);
+      font: 700 .74rem/1.45 var(--mono);
     }
 
-    .privacy-page p { color: var(--muted); line-height: 1.65; }
-    .privacy-page p + p { margin-top: 9px; }
-    .privacy-page section { padding-block: 15px; border-top: 1px solid var(--line); }
-    .privacy-page :is(a, time) { color: var(--text); }
-    .privacy-page a { overflow-wrap: anywhere; }
-    .privacy-brand-icon { flex: 0 0 auto; object-fit: contain; image-rendering: pixelated; }
+    .privacy-page p {
+      max-width: 62ch;
+      color: var(--notice-muted);
+      font-size: .96rem;
+      line-height: 1.65;
+    }
+
+    .privacy-page p + p { margin-top: 8px; }
+    .privacy-page section { padding: 12px 0 15px; }
+    .privacy-page section + section { border-top: 1px dashed var(--notice-rule); }
+
+    .privacy-page h2 {
+      margin-bottom: 6px;
+      color: var(--notice-accent);
+      font: 800 .91rem/1.4 var(--mono);
+      text-transform: uppercase;
+    }
+
+    .privacy-page a {
+      color: #4a2d70;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+      text-underline-offset: .2em;
+    }
+
+    .privacy-page a:hover { color: #251539; }
+    .privacy-page :focus-visible { outline-color: #573575; }
+    .footer { margin-top: auto; }
+
+    @media (max-width: 420px) {
+      main.privacy-page { width: calc(100% - 26px); }
+      .top .bar { gap: 8px; }
+      .top .back-top { padding-inline: 6px; font-size: .69rem; }
+    }
   </style>
-  <style>
-  body {
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-    isolation: isolate;
-    background: #101027;
-  }
-
-  body::before {
-    content: "";
-    position: fixed;
-    z-index: -1;
-    inset: -12px;
-    background:
-      linear-gradient(180deg, #08091738, #08091765),
-      url("./mission-background.png") center / cover no-repeat;
-    filter: blur(4px);
-    pointer-events: none;
-  }
-
-  main.privacy-page {
-    width: min(720px, calc(100% - 32px));
-    margin: clamp(20px, 5vw, 48px) auto;
-    padding: clamp(18px, 4vw, 34px);
-    border: 1px solid #6c628d;
-    border-radius: 6px;
-    background: #151730f5;
-    box-shadow: 0 16px 54px #0809188c;
-  }
-
-  .footer {
-    margin-top: auto;
-  }
-</style>
 </head>
 <body>
   <a class="skip" href="#privacy-title">Skip to privacy policy</a>
@@ -78,9 +152,16 @@
   <header class="top">
     <div class="wrap bar">
       <a class="brand" href="./">
-        <img class="privacy-brand-icon" src="./missionle-logo.png" width="31" height="31" alt="">
+        <img
+          class="privacy-brand-icon"
+          src="./missionle-logo.png"
+          width="31"
+          height="31"
+          alt=""
+        >
         Missionle
       </a>
+
       <a class="back-top" href="./">← Back to game</a>
     </div>
   </header>
@@ -94,40 +175,84 @@
 
     <section aria-labelledby="operator">
       <h2 id="operator">Who runs Missionle?</h2>
-      <p>Missionle is operated by [NAME OF PERSON OR BUSINESS], the data controller. For privacy questions or requests, email <a href="mailto:privacy@example.com">privacy@example.com</a>.</p>
+      <p>
+        Missionle is operated by [NAME OF PERSON OR BUSINESS], the data controller.
+        For privacy questions or requests, email
+        <a href="mailto:privacy@example.com">privacy@example.com</a>.
+      </p>
     </section>
 
     <section aria-labelledby="game-data">
       <h2 id="game-data">Game progress</h2>
-      <p>When you lock in a pair, the game saves the mission date, your selected answers and the points you earned in your browser’s local storage. It uses those records to resume the mission and calculate your score history and streak. The records stay there until you clear this site’s data or your browser removes them.</p>
-      <p>Missionle does not upload those records. You can erase them by clearing site data for <strong>missionle.app</strong> in your browser settings. This also erases your saved scores and streak on that browser. If local storage is unavailable, progress may be lost when you reload or close the page.</p>
+      <p>
+        When you lock in a pair, the game saves the mission date, your selected answers
+        and the points you earned in your browser’s local storage. It uses those records
+        to resume the mission and calculate your score history and streak. The records stay
+        there until you clear this site’s data or your browser removes them.
+      </p>
+      <p>
+        Missionle does not upload those records. You can erase them by clearing site data
+        for <strong>missionle.app</strong> in your browser settings. This also erases
+        your saved scores and streak on that browser. If local storage is unavailable,
+        progress may be lost when you reload or close the page.
+      </p>
     </section>
 
     <section aria-labelledby="sharing">
       <h2 id="sharing">Sharing results</h2>
-      <p>When you choose <strong>Copy result</strong>, Missionle copies your mission number, score and a link to the game. Your selected answers stay out of the share text. If your browser blocks clipboard access, the game shows the text so you can copy it manually. You choose where to share it.</p>
+      <p>
+        When you choose <strong>Copy result</strong>, Missionle copies your mission number,
+        score and a link to the game. Your selected answers stay out of the share text.
+        If your browser blocks clipboard access, the game shows the text so you can copy
+        it manually. You choose where to share it.
+      </p>
     </section>
 
     <section aria-labelledby="hosting">
       <h2 id="hosting">Hosting and security</h2>
-      <p>Missionle is hosted on GitHub Pages. GitHub logs visitors’ IP addresses for security. Cloudflare provides the domain registration and DNS. For information on how these services handle data, including retention and international transfers, see the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a> and the <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare Privacy Policy</a>.</p>
-      <p>Where the GDPR applies, we rely on our legitimate interests in operating and securing the website and responding to messages about Missionle.</p>
+      <p>
+        Missionle is hosted on GitHub Pages. GitHub logs visitors’ IP addresses for security.
+        Cloudflare provides the domain registration and DNS. For information on how these
+        services handle data, including retention and international transfers, see the
+        <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a>
+        and the <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare Privacy Policy</a>.
+      </p>
+      <p>
+        Where the GDPR applies, we rely on our legitimate interests in operating and securing
+        the website and responding to messages about Missionle.
+      </p>
     </section>
 
     <section aria-labelledby="ads">
       <h2 id="ads">Advertising and analytics</h2>
-      <p>Missionle currently runs without ads or analytics trackers. Links to outside sources open other websites with their own privacy policies.</p>
+      <p>
+        Missionle currently runs without ads or analytics trackers.
+        Links to outside sources open other websites with their own privacy policies.
+      </p>
     </section>
 
     <section aria-labelledby="email">
       <h2 id="email">If you email us</h2>
-      <p>We use your email address and the information you send to respond to your message. We keep correspondence as long as needed to handle your request or meet applicable legal obligations.</p>
+      <p>
+        We use your email address and the information you send to respond to your message.
+        We keep correspondence as long as needed to handle your request or meet applicable
+        legal obligations.
+      </p>
     </section>
 
     <section aria-labelledby="rights">
       <h2 id="rights">Your privacy rights</h2>
-      <p>Depending on applicable law, you can ask for access to personal data we hold about you, ask us to correct or delete it, request a copy in a portable format, object to how we use it or ask us to restrict its use. To make a request, email <a href="mailto:privacy@example.com">privacy@example.com</a>.</p>
-      <p>You can also complain to your local data protection authority. In the Netherlands, that is the <a href="https://autoriteitpersoonsgegevens.nl/en/submitting-a-tip-off-or-a-complaint-to-the-ap">Autoriteit Persoonsgegevens</a>.</p>
+      <p>
+        Depending on applicable law, you can ask for access to personal data we hold about you,
+        ask us to correct or delete it, request a copy in a portable format, object to how we
+        use it or ask us to restrict its use. To make a request, email
+        <a href="mailto:privacy@example.com">privacy@example.com</a>.
+      </p>
+      <p>
+        You can also complain to your local data protection authority. In the Netherlands,
+        that is the
+        <a href="https://autoriteitpersoonsgegevens.nl/en/submitting-a-tip-off-or-a-complaint-to-the-ap">Autoriteit Persoonsgegevens</a>.
+      </p>
     </section>
   </main>
 
