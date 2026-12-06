@@ -12,7 +12,32 @@
   <title>Missionle — A new mission. Every day.</title>
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./mission.css">
-<script defer src="./mission.js?v=2"></script>
+<script defer src="./mission.js"></script>
+  <link rel="icon" type="image/png" href="./missionle-logo.png">
+
+<style>
+  .brand .brand-mark,
+  .mission-brand::before {
+    display: inline-block;
+    width: 30px;
+    height: 30px;
+    background: url("./missionle-logo.png") center / contain no-repeat;
+    image-rendering: pixelated;
+    clip-path: none;
+  }
+
+  .brand .brand-mark::after {
+    content: none;
+  }
+
+  .mission-brand::before {
+    content: "";
+    position: static;
+    margin-right: 6px;
+    vertical-align: middle;
+    transform: none;
+  }
+</style>
 </head>
 <body>
   <a class="skip" href="#play">Skip to today's mission</a>
