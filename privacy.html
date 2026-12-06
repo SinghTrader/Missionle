@@ -36,6 +36,41 @@
     .privacy-page a { overflow-wrap: anywhere; }
     .privacy-brand-icon { flex: 0 0 auto; object-fit: contain; image-rendering: pixelated; }
   </style>
+  <style>
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    isolation: isolate;
+    background: #101027;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    z-index: -1;
+    inset: -12px;
+    background:
+      linear-gradient(180deg, #08091738, #08091765),
+      url("./mission-background.png") center / cover no-repeat;
+    filter: blur(4px);
+    pointer-events: none;
+  }
+
+  main.privacy-page {
+    width: min(720px, calc(100% - 32px));
+    margin: clamp(20px, 5vw, 48px) auto;
+    padding: clamp(18px, 4vw, 34px);
+    border: 1px solid #6c628d;
+    border-radius: 6px;
+    background: #151730f5;
+    box-shadow: 0 16px 54px #0809188c;
+  }
+
+  .footer {
+    margin-top: auto;
+  }
+</style>
 </head>
 <body>
   <a class="skip" href="#privacy-title">Skip to privacy policy</a>
