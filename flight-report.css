@@ -1,0 +1,167 @@
+/* flight-report.css — Maak dit bestand naast index.html. */
+
+.flight-report-ready .breakdown {
+  display: none;
+}
+
+.flight-report {
+  margin-bottom: 18px;
+  padding: clamp(10px, 3vw, 18px);
+  border: 1px solid #736995;
+  background:
+    repeating-linear-gradient(90deg, #c5b5ff11 0 1px, transparent 1px 28px),
+    #11172c;
+}
+
+.flight-report__heading {
+  margin: 0;
+  color: #eee7ff;
+  font: 800 clamp(1.05rem, 3vw, 1.4rem)/1.2 var(--mono);
+  letter-spacing: -.04em;
+}
+
+.flight-report__hint {
+  margin-top: 5px;
+  color: #c8c0de;
+  font-size: .83rem;
+}
+
+.flight-report__plot {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  margin: 13px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flight-report__stop {
+  min-width: 0;
+}
+
+.flight-report__waypoint {
+  display: grid;
+  width: 100%;
+  min-height: 83px;
+  grid-template-rows: auto 1fr auto;
+  align-items: center;
+  justify-items: center;
+  gap: 6px;
+  padding: 6px 3px;
+  border: 1px solid #5b6285;
+  color: #e7e1fb;
+  background: #1b2540;
+}
+
+.flight-report__waypoint:hover {
+  border-color: var(--mint);
+  background: #24364e;
+}
+
+.flight-report__points {
+  color: var(--mint);
+  font: 800 clamp(.86rem, 3vw, 1.22rem)/1.1 var(--mono);
+}
+
+.flight-report__bar {
+  position: relative;
+  width: min(45%, 14px);
+  height: 24px;
+  border: 1px solid #696285;
+  background: #11182e;
+}
+
+.flight-report__bar::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--round-fill);
+  background: linear-gradient(0deg, #9780e4, #9af4dc);
+}
+
+.flight-report__topic {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: #d7d1ed;
+  font: 700 clamp(.62rem, 1.5vw, .75rem)/1.15 var(--mono);
+}
+
+.flight-report__round {
+  padding: 0;
+  border: 0;
+  border-top: 1px solid #505679;
+}
+
+.flight-report__round:last-child {
+  border-bottom: 1px solid #505679;
+}
+
+.flight-report__round-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  min-height: 42px;
+  padding-block: 4px;
+  color: #eee7ff;
+  font-size: .86rem;
+  font-weight: 720;
+  list-style: none;
+  cursor: pointer;
+}
+
+.flight-report__round-title::-webkit-details-marker {
+  display: none;
+}
+
+.flight-report__round-title::before {
+  content: "+";
+  color: var(--amber);
+  font-family: var(--mono);
+}
+
+.flight-report__round[open] .flight-report__round-title::before {
+  content: "−";
+}
+
+.flight-report__round-title span {
+  flex: 1;
+}
+
+.flight-report__round-title strong {
+  white-space: nowrap;
+  color: var(--mint);
+  font: 700 .74rem/1.3 var(--mono);
+}
+
+.flight-report__round-content {
+  padding: 0 0 9px 16px;
+  color: #d7d1ed;
+  font-size: .84rem;
+}
+
+.flight-report__prompt {
+  margin: 2px 0 6px;
+  color: var(--amber);
+} 
+
+.flight-report__details {
+  margin: 0;
+}
+
+.flight-report__detail-line {
+  display: grid;
+  grid-template-columns: minmax(75px, 1fr) 2fr;
+  gap: 6px;
+  padding-block: 2px;
+}
+
+.flight-report__details dt {
+  color: #bbb6ce;
+}
+
+.flight-report__details dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
