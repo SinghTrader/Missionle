@@ -31,17 +31,23 @@
   const months = list("January|February|March|April|May|June|July|August|September|October|November|December");
   const monthAliases = Object.fromEntries(months.map(month => [month, [month.slice(0, 3)]]));
   monthAliases.September.push("Sept");
+
   const filmTitles = list("Driving Miss Daisy|Dances with Wolves|The Silence of the Lambs|Unforgiven|Schindler’s List|Forrest Gump|Braveheart|The English Patient|Titanic|Shakespeare in Love|American Beauty|Gladiator|A Beautiful Mind|Chicago|The Lord of the Rings: The Return of the King|Million Dollar Baby|Crash|The Departed|No Country for Old Men|Slumdog Millionaire|The Hurt Locker|The King’s Speech|The Artist|Argo|12 Years a Slave|Birdman|Spotlight|Moonlight|The Shape of Water|Green Book|Parasite|Nomadland|CODA|Everything Everywhere All at Once|Oppenheimer|Anora");
 
   const filmAliases = {
-    "The Lord of the Rings: The Return of the King": ["The Return of the King", "Return of the King", "Lord of the Rings Return of the King", "LOTR Return of the King"],
+    "The Lord of the Rings: The Return of the King": [
+      "The Return of the King",
+      "Return of the King",
+      "Lord of the Rings Return of the King",
+      "LOTR Return of the King"
+    ],
     Birdman: ["Birdman or The Unexpected Virtue of Ignorance"],
     "12 Years a Slave": ["Twelve Years a Slave"],
     "Everything Everywhere All at Once": ["EEAAO"]
   };
 
   const hostNames = {
-    Germany: ["West Germany", "Federal Republic of Germany"],
+    Germany: ["West Germany", "Federal Republic of Germany", "Deutschland"],
     "United States": ["USA", "US", "United States of America"],
     "South Africa": ["RSA"],
     "South Korea": ["Korea Republic", "Republic of Korea"]
@@ -49,6 +55,7 @@
 
   const prime = value => value > 1 && range(2, Math.floor(Math.sqrt(value))).every(divisor => value % divisor);
   const numerical = (prompt, values) => question(prompt, values.map(String));
+
   const sources = {
     Geography: "https://unstats.un.org/unsd/methodology/m49/overview",
     Space: "https://science.nasa.gov/solar-system/",
@@ -58,14 +65,20 @@
     Football: "https://www.fifa.com/en/tournaments/mens/worldcup"
   };
 
-  // Answer order defines the jump tiers. Keep ordering stable to preserve saved routes.
+  // Answer order controls jump distance and is kept stable for saved routes.
   const pools = {
     Geography: [
-      question("Name a sovereign country in South America.", "Brazil|Argentina|Chile|Peru|Colombia|Ecuador|Venezuela|Uruguay|Bolivia|Paraguay|Guyana|Suriname"),
+      question("Name a sovereign country in South America.", "Brazil|Argentina|Chile|Peru|Colombia|Ecuador|Venezuela|Uruguay|Bolivia|Paraguay|Guyana|Suriname", {
+        Brazil: ["Brasil"],
+        Bolivia: ["Plurinational State of Bolivia"],
+        Venezuela: ["Bolivarian Republic of Venezuela"]
+      }),
       question("Name one of the five Nordic countries.", "Sweden|Norway|Denmark|Finland|Iceland"),
       question("Name one of the five oceans.", "Pacific|Atlantic|Indian|Arctic|Southern", {
-        Pacific: ["Pacific Ocean", "the Pacific"], Atlantic: ["Atlantic Ocean", "the Atlantic"],
-        Indian: ["Indian Ocean", "the Indian Ocean"], Arctic: ["Arctic Ocean", "the Arctic Ocean"],
+        Pacific: ["Pacific Ocean", "the Pacific"],
+        Atlantic: ["Atlantic Ocean", "the Atlantic"],
+        Indian: ["Indian Ocean", "the Indian Ocean"],
+        Arctic: ["Arctic Ocean", "the Arctic Ocean"],
         Southern: ["Southern Ocean", "Antarctic Ocean", "the Southern Ocean"]
       }),
       question("Name a country that is part of Great Britain.", "England|Scotland|Wales")
@@ -122,7 +135,39 @@
   };
 
   function normalize(value) {
-    return String(value).normalize("NFKD").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]/g, "");
+    return String(value).normalize("NFKD").toLowerCase().replace(/&/g, " and ")
+      .replace(/[^a-z0-9]/g, "");
+  }
+
+  function oneEditAway(input, candidate) {
+    if (Math.abs(input.length - candidate.length) > 1 || input === candidate) return false;
+
+    const first = [...input].findIndex((letter, index) => letter !== candidate[index]);
+    if (first === -1) return candidate.length === input.length + 1;
+
+    if (input.length === candidate.length) {
+      return input.slice(first + 1) === candidate.slice(first + 1) ||
+        (input[first] === candidate[first + 1] &&
+         input[first + 1] === candidate[first] &&
+         input.slice(first + 2) === candidate.slice(first + 2));
+    }
+
+    return input.length > candidate.length
+      ? input.slice(first + 1) === candidate.slice(first)
+      : input.slice(first) === candidate.slice(first + 1);
+  }
+
+  function findCorrection(input, lookups) {
+    if (!/^[a-z]{5,}$/.test(input)) return null;
+
+    let match = null;
+    for (const [candidate, answer] of lookups) {
+      if (!/^[a-z]{4,}$/.test(candidate) || !oneEditAway(input, candidate)) continue;
+      if (match && match.id !== answer.id) return null;
+      match = answer;
+    }
+
+    return match;
   }
 
   function hash(value) {
@@ -131,9 +176,10 @@
     return code >>> 0;
   }
 
-  function makeDaily(value) {
-    const cycle = Math.max(0, value - launch);
+  function makeDaily(day) {
+    const cycle = Math.max(0, day - launch);
     const topics = Object.keys(pools);
+
     return Array.from({ length: rounds }, (_, index) => {
       const bucket = Math.floor(cycle / 2);
       const start = (bucket * 3 + cycle % 2 * rounds) % topics.length;
@@ -145,7 +191,7 @@
         const id = normalize(label);
         const tier = rank / Math.max(1, selected.answers.length - 1);
         const jump = 1050 + Math.round(tier * 1420 / 10) * 10;
-        const bearing = -33 + hash(value + ":" + topic + ":" + id) % 67;
+        const bearing = -33 + hash(day + ":" + topic + ":" + id) % 67;
         const angle = bearing * Math.PI / 180;
         return { label, id, jump, dx: Math.round(Math.cos(angle) * jump), dy: Math.round(Math.sin(angle) * jump) };
       });
@@ -168,23 +214,9 @@
     return { x, y, label: answer.label, jump: Math.hypot(answer.dx, answer.dy), distance: Math.hypot(x, y) };
   }
 
-  const memory = new Map();
-  let storageAvailable = true;
-  let day;
-  let mission = [];
-  let trail = [];
-  let path = [home];
-  let pending = false;
-  let flight = null;
-  let focusPoint = 0;
-  let frame = 0;
-  let cardUrl = "";
-  let cardFile = null;
-  let cardKey = "";
-
-  function readTrail(value, questions = makeDaily(value)) {
+  function readTrail(value, mission = makeDaily(value)) {
     const result = [];
-    for (const [index, round] of questions.entries()) {
+    for (const [index, round] of mission.entries()) {
       const key = prefix + value + ":" + index;
       let id = memory.get(key);
       if (!id) {
@@ -217,6 +249,21 @@
     return route;
   }
 
+  const memory = new Map();
+  let storageAvailable = true;
+  let day;
+  let mission = [];
+  let trail = [];
+  let path = [home];
+  let pending = false;
+  let correction = null;
+  let flight = null;
+  let focusPoint = 0;
+  let frame = 0;
+  let cardUrl = "";
+  let cardFile = null;
+  let cardKey = "";
+
   function edition() {
     return String(Math.max(0, day - launch) + 1).padStart(3, "0");
   }
@@ -228,6 +275,7 @@
   function tick() {
     const today = currentDay();
     if (day !== today) startDay(today);
+
     const seconds = Math.max(0, Math.ceil(((today + 1) * dayMs - Date.now()) / 1000));
     $("timer").dateTime = "PT" + seconds + "S";
     $("timer").textContent = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
@@ -242,7 +290,6 @@
     trail = readTrail(day, mission);
     path = routeFrom(trail);
     focusPoint = path.length - 1;
-
     $("edition").textContent = "Mission #" + edition() + " · " + calendar.format(day * dayMs);
     $("share-text").hidden = true;
     if (cardUrl) URL.revokeObjectURL(cardUrl);
@@ -251,7 +298,6 @@
     cardKey = "";
     $("share-status").textContent = "";
     $("share").textContent = "Copy result";
-
     render();
     paintSky();
     fitMap();
@@ -266,6 +312,7 @@
   }
 
   function render(focus = false) {
+    clearCorrection();
     const step = trail.length;
     const done = step === rounds;
 
@@ -285,10 +332,10 @@
       renderReport();
       if (focus) $("summary-title").focus();
     } else {
-      const current = mission[step];
-      $("topic").textContent = current.topic;
+      const question = mission[step];
+      $("topic").textContent = question.topic;
       $("question-number").textContent = "Round " + (step + 1) + " / " + rounds;
-      $("question-title").textContent = current.prompt;
+      $("question-title").textContent = question.prompt;
       $("answer").value = "";
       $("answer").removeAttribute("aria-invalid");
       $("answer").disabled = false;
@@ -309,10 +356,12 @@
 
   $("answer-hint").addEventListener("click", () => {
     if (pending || flight || trail.length >= rounds) return;
+    clearCorrection();
     const answer = mission[trail.length].answers[0].label;
-    $("feedback").textContent = /^\d+$/.test(answer)
+    const hint = /^\d+$/.test(answer)
       ? "One valid answer is between " + Math.max(0, Number(answer) - 3) + " and " + (Number(answer) + 3) + "."
       : "One valid answer starts with “" + answer.slice(0, 1).toUpperCase() + "”.";
+    $("feedback").textContent = hint;
   });
 
   async function commit(value, index, answer) {
@@ -334,18 +383,53 @@
     }
   }
 
-  $("answer-form").addEventListener("submit", async event => {
+  function clearCorrection() {
+    correction = null;
+    $("use-suggestion").hidden = true;
+  }
+
+  $("answer").addEventListener("input", () => {
+    if (correction || $("answer").getAttribute("aria-invalid") === "true") {
+      $("feedback").textContent = "";
+      $("answer").removeAttribute("aria-invalid");
+    }
+    clearCorrection();
+  });
+
+  $("use-suggestion").addEventListener("click", () => {
+    tick();
+    if (correction && !pending && !flight) return launchAnswer(correction);
+  });
+
+  $("answer-form").addEventListener("submit", event => {
     event.preventDefault();
     tick();
     if (pending || flight || trail.length >= rounds) return;
-    const answer = mission[trail.length].lookups.get(normalize($("answer").value));
 
-    if (!answer) {
-      $("answer").setAttribute("aria-invalid", "true");
+    clearCorrection();
+    const round = mission[trail.length];
+    const { lookups } = round;
+    const raw = $("answer").value.trim();
+    const input = /^\d+$/.test(round.answers[0].id)
+      ? raw.normalize("NFKC")
+      : normalize(raw);
+
+    const answer = lookups.get(input);
+    if (answer) return launchAnswer(answer);
+
+    $("answer").setAttribute("aria-invalid", "true");
+    correction = findCorrection(input, lookups);
+
+    if (correction) {
+      $("feedback").textContent = "Did you mean “" + correction.label + "”?";
+      $("use-suggestion").hidden = false;
+    } else {
       $("feedback").textContent = "That answer does not match this question. Try another spelling or answer.";
-      return;
     }
+  });
 
+  async function launchAnswer(answer) {
+    clearCorrection();
     $("answer").removeAttribute("aria-invalid");
     pending = true;
     $("answer").disabled = true;
@@ -355,7 +439,6 @@
     const value = day;
     const count = trail.length;
     const updated = await commit(value, count, answer);
-
     if (day !== value || currentDay() !== value) {
       tick();
       return;
@@ -363,7 +446,6 @@
 
     pending = false;
     const next = routeFrom(updated);
-
     if (updated.length !== count + 1 || updated.at(-1)?.id !== answer.id) {
       trail = updated;
       path = next;
@@ -386,7 +468,7 @@
 
     beginFlightView(next);
     queueMap();
-  });
+  }
 
   function land() {
     if (!flight) return;
@@ -421,8 +503,6 @@
   const bg = sky.getContext("2d");
   const map = foreground.getContext("2d");
   const palette = ["#80eed2", "#f7bd83", "#bc9af9", "#75d4ec", "#f396bb", "#a9e780"];
-  const planetCache = new Map();
-
   let mapWidth = 0;
   let mapHeight = 0;
   let view = { x: 0, y: 0, scale: .1 };
@@ -440,6 +520,7 @@
 
   function paintSky() {
     if (!bg || !mapWidth) return;
+
     const width = sky.width;
     const height = sky.height;
     const rand = rng(hash(day + ":sky"));
@@ -462,7 +543,6 @@
       const y = Math.floor(rand() * height);
       bg.fillStyle = stars[Math.floor(rand() * stars.length)];
       bg.fillRect(x, y, 1, 1);
-
       if (i % 43 === 0) {
         bg.fillRect(x, y - 2, 1, 5);
         bg.fillRect(x - 2, y, 5, 1);
@@ -493,9 +573,10 @@
     ctx.restore();
   }
 
+  const planetCache = new Map();
+
   function planetScene(ctx, x, y, radius, color, ring = false) {
     let sprite = planetCache.get(color);
-
     if (!sprite) {
       sprite = document.createElement("canvas");
       sprite.width = sprite.height = 30;
@@ -508,8 +589,10 @@
           const dx = (c - 14.5) / 14.5;
           const dy = (r - 14.5) / 14.5;
           if (dx * dx + dy * dy > 1) continue;
+
           const shade = Math.round(Math.max(.23, Math.min(1.17, .78 - dx * .32 - dy * .29 +
             Math.sin(r * .67 + c * .12) * .14 + ((r + c) % 2) * .035)) * 8) / 8;
+
           raster.fillStyle = "rgb(" + rgb.map(value => Math.min(255, Math.round(value * shade))).join(",") + ")";
           raster.fillRect(c, r, 1, 1);
         }
@@ -568,10 +651,8 @@
     return {
       x: (minX + maxX) / 2,
       y: (minY + maxY) / 2,
-      scale: Math.min(
-        Math.max(100, mapWidth - padding) / Math.max(2540, maxX - minX),
-        Math.max(90, mapHeight - 108) / Math.max(1140, maxY - minY)
-      )
+      scale: Math.min(Math.max(100, mapWidth - padding) / Math.max(2540, maxX - minX),
+        Math.max(90, mapHeight - 108) / Math.max(1140, maxY - minY))
     };
   }
 
@@ -632,6 +713,7 @@
   function drawMap() {
     if (!mapWidth) return;
     map.clearRect(0, 0, mapWidth, mapHeight);
+
     const visible = path.map(point => project(point));
     hitPoints = visible;
     const previous = visible.at(-1);
@@ -673,10 +755,9 @@
         map.arc(point.x, point.y, i ? 17 : 20, 0, 2 * Math.PI);
         map.stroke();
       }
+
       planetScene(map, point.x, point.y, i ? 13 : 16, palette[i % palette.length], i === 3);
-      if (i === focusPoint || i === 0 || (mapWidth >= 660 && visible.length > 1)) {
-        pointLabel(map, point, path[i].label);
-      }
+      if (i === focusPoint || i === 0 || (mapWidth >= 660 && visible.length > 1)) pointLabel(map, point, path[i].label);
     }
 
     map.save();
@@ -697,6 +778,7 @@
           return;
         }
         flight.progress = smooth(Math.min(1, Math.max(0, (now - flight.start) / 920)));
+
         if (autoFit && flightView) {
           view = {
             x: lerp(flightView.start.x, flightView.end.x, flight.progress),
@@ -704,6 +786,7 @@
             scale: lerp(flightView.start.scale, flightView.end.scale, flight.progress)
           };
         }
+
         if (flight.progress >= 1) land();
         else queueMap();
       }
@@ -736,16 +819,12 @@
       view.y += shift[1] * 38 / view.scale;
       queueMap();
     }
-
     event.preventDefault();
   });
 
   foreground.addEventListener("pointerdown", event => {
     if (event.button !== 0 || !event.isPrimary) return;
-    drag = {
-      id: event.pointerId, x: event.clientX, y: event.clientY,
-      cx: view.x, cy: view.y, moved: false
-    };
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, cx: view.x, cy: view.y, moved: false };
     foreground.setPointerCapture(event.pointerId);
   });
 
@@ -754,7 +833,6 @@
     const dx = event.clientX - drag.x;
     const dy = event.clientY - drag.y;
     if (!drag.moved && Math.hypot(dx, dy) < 6) return;
-
     drag.moved = true;
     autoFit = false;
     view.x = drag.cx - dx / view.scale;
@@ -768,7 +846,6 @@
       const rect = foreground.getBoundingClientRect();
       let nearest = 23;
       let selected = -1;
-
       hitPoints.forEach((point, index) => {
         const distance = Math.hypot(point.x - event.clientX + rect.left, point.y - event.clientY + rect.top);
         if (distance < nearest) {
@@ -778,7 +855,6 @@
       });
       if (selected !== -1) selectPoint(selected);
     }
-
     drag = null;
   });
 
@@ -870,6 +946,7 @@
       const y = Math.floor(rand() * 1080);
       ctx.fillRect(x, y, 2, 2);
     }
+
     ctx.lineWidth = 3;
     ctx.strokeStyle = "#8572b8";
     ctx.strokeRect(56, 56, 968, 968);
@@ -891,7 +968,6 @@
     const startY = Math.min(...path.map(point => point.y));
     const endY = Math.max(...path.map(point => point.y));
     const scale = Math.min(780 / Math.max(1, endX - startX), 250 / Math.max(1, endY - startY));
-
     const marks = path.map(point => ({
       x: 540 + (point.x - (startX + endX) / 2) * scale,
       y: 680 - (point.y - (startY + endY) / 2) * scale
@@ -916,6 +992,7 @@
       $("download-card").href = cardUrl;
       $("download-card").download = filename;
       $("download-card").hidden = false;
+
       if (typeof File === "function") cardFile = new File([blob], filename, { type: "image/png" });
       $("share-image").hidden = !(cardFile && navigator.share && navigator.canShare?.({ files: [cardFile] }));
     }, "image/png");
@@ -926,9 +1003,7 @@
     try {
       await navigator.share({ title: "Missionle Flight Report", text: resultText(), files: [cardFile] });
     } catch (error) {
-      if (error?.name !== "AbortError") {
-        $("share-status").textContent = "Download the PNG to share it yourself.";
-      }
+      if (error?.name !== "AbortError") $("share-status").textContent = "Download the PNG to share it yourself.";
     }
   });
 
@@ -1004,9 +1079,8 @@
     if (!document.hidden) tick();
   });
 
-  if (typeof ResizeObserver === "function") {
-    new ResizeObserver(resizeMap).observe(mapView);
-  } else {
+  if (typeof ResizeObserver === "function") new ResizeObserver(resizeMap).observe(mapView);
+  else {
     window.addEventListener("resize", resizeMap);
     window.addEventListener("hashchange", () => requestAnimationFrame(resizeMap));
   }
