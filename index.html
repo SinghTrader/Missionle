@@ -9,21 +9,19 @@
   <meta property="og:title" content="Missionle — A new mission. Every day.">
   <meta property="og:description" content="Five questions, five jumps. How far from Home Base can you land?">
   <title>Missionle — A new mission. Every day.</title>
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="./mission.css?v=3">
   <link rel="stylesheet" href="./logo.css">
   <link rel="icon" type="image/png" href="./missionle-logo.png">
   <script defer src="./mission.js?v=3"></script>
-  <script defer src="./game.js?v=3"></script>
+  <script defer src="./game.js?v=4"></script>
 </head>
 <body>
   <a class="skip" href="#play">Skip to the quiz</a>
 
   <header class="top" id="home">
     <div class="wrap bar">
-      <a class="brand" href="#home">
-        <span class="brand-mark" aria-hidden="true"></span>missionle<span class="brand-period" aria-hidden="true">.</span>
-      </a>
+      <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true"></span>missionle<span class="brand-period" aria-hidden="true">.</span></a>
       <nav class="navigation" aria-label="Main navigation">
         <a href="#play">Today's mission</a>
         <a href="#how">How to play</a>
@@ -41,6 +39,7 @@
         <h1 id="title">A new mission.<br><em>Every day.</em></h1>
         <p class="lead">Answer five daily trivia questions and chart your own route through space.</p>
         <a class="how-link" href="#how">Learn the rules <span aria-hidden="true">↘</span></a>
+
         <div class="art" aria-hidden="true">
           <div class="art-grid"></div>
           <div class="art-axis"></div>
@@ -102,12 +101,11 @@
               <input id="answer" name="answer" type="text" required maxlength="100"
                      autocomplete="off" autocapitalize="off" spellcheck="false"
                      placeholder="Type your answer…" aria-describedby="feedback">
-              <button type="submit" class="button" id="submit">
-                Confirm &amp; launch <span aria-hidden="true">→</span>
-              </button>
+              <button type="submit" class="button" id="submit">Confirm &amp; launch <span aria-hidden="true">→</span></button>
             </form>
             <div class="route-feedback">
               <p id="feedback" role="status"></p>
+              <button type="button" class="route-text-button" id="use-suggestion" hidden>Use this answer &amp; launch</button>
               <button type="button" class="route-text-button" id="answer-hint">Need a hint?</button>
             </div>
           </article>
@@ -158,7 +156,7 @@
       <div class="faq-list">
         <details>
           <summary>What topics come up?</summary>
-          <p>Expect five questions across topics such as geography, sport, film, science, games and numbers.</p>
+          <p>Expect five questions across topics such as geography, sport, film, science, words and numbers.</p>
         </details>
         <details>
           <summary>How is distance calculated?</summary>
@@ -178,9 +176,7 @@
 
   <footer class="footer">
     <div class="wrap bar">
-      <a class="brand" href="#home">
-        <span class="brand-mark" aria-hidden="true"></span>missionle<span class="brand-period" aria-hidden="true">.</span>
-      </a>
+      <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true"></span>missionle<span class="brand-period" aria-hidden="true">.</span></a>
       <a class="back-top" href="./privacy.html">Privacy</a>
       <a class="back-top" href="#home">Back to top ↑</a>
     </div>
