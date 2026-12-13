@@ -226,6 +226,7 @@
           storageAvailable = false;
         }
       }
+
       const answer = round.answers.find(item => item.id === id);
       if (!answer) break;
       result.push(answer);
@@ -357,6 +358,7 @@
   $("answer-hint").addEventListener("click", () => {
     if (pending || flight || trail.length >= rounds) return;
     clearCorrection();
+
     const answer = mission[trail.length].answers[0].label;
     const hint = /^\d+$/.test(answer)
       ? "One valid answer is between " + Math.max(0, Number(answer) - 3) + " and " + (Number(answer) + 3) + "."
@@ -439,6 +441,7 @@
     const value = day;
     const count = trail.length;
     const updated = await commit(value, count, answer);
+
     if (day !== value || currentDay() !== value) {
       tick();
       return;
@@ -446,6 +449,7 @@
 
     pending = false;
     const next = routeFrom(updated);
+
     if (updated.length !== count + 1 || updated.at(-1)?.id !== answer.id) {
       trail = updated;
       path = next;
@@ -559,6 +563,7 @@
     ctx.save();
     ctx.translate(x, y);
     const colors = ["#433473", "#6f4894", "#a46dac", "#ebb3bc", "#ffe4c5"];
+
     for (let i = 0; i < 390; i++) {
       const distance = Math.pow(rand(), 1.5);
       const angle = distance * 8 + Math.floor(rand() * 2) * Math.PI + rand() * .95;
@@ -570,6 +575,7 @@
       ctx.globalAlpha = .32 + (1 - distance) * .54;
       ctx.fillRect(Math.round(px), Math.round(py), 1, 1);
     }
+
     ctx.restore();
   }
 
@@ -691,10 +697,12 @@
     ctx.beginPath();
     ctx.moveTo(from.x, from.y);
     const steps = Math.max(1, Math.ceil(progress * 28));
+
     for (let i = 1; i <= steps; i++) {
       const point = curve(from, to, progress * i / steps);
       ctx.lineTo(point.x, point.y);
     }
+
     ctx.stroke();
   }
 
@@ -737,7 +745,10 @@
     map.strokeStyle = "#91f5d6";
     map.lineWidth = 2.4;
     map.setLineDash([7, 5]);
-    for (let i = 1; i < visible.length; i++) drawSegment(map, visible[i - 1], visible[i]);
+
+    for (let i = 1; i < visible.length; i++) {
+      drawSegment(map, visible[i - 1], visible[i]);
+    }
 
     let ship = previous;
     if (flight) {
@@ -757,7 +768,9 @@
       }
 
       planetScene(map, point.x, point.y, i ? 13 : 16, palette[i % palette.length], i === 3);
-      if (i === focusPoint || i === 0 || (mapWidth >= 660 && visible.length > 1)) pointLabel(map, point, path[i].label);
+      if (i === focusPoint || i === 0 || (mapWidth >= 660 && visible.length > 1)) {
+        pointLabel(map, point, path[i].label);
+      }
     }
 
     map.save();
@@ -772,11 +785,13 @@
     if (frame || !mapWidth) return;
     frame = requestAnimationFrame(now => {
       frame = 0;
+
       if (flight) {
         if (currentDay() !== day) {
           tick();
           return;
         }
+
         flight.progress = smooth(Math.min(1, Math.max(0, (now - flight.start) / 920)));
 
         if (autoFit && flightView) {
@@ -790,6 +805,7 @@
         if (flight.progress >= 1) land();
         else queueMap();
       }
+
       drawMap();
     });
   }
@@ -819,12 +835,20 @@
       view.y += shift[1] * 38 / view.scale;
       queueMap();
     }
+
     event.preventDefault();
   });
 
   foreground.addEventListener("pointerdown", event => {
     if (event.button !== 0 || !event.isPrimary) return;
-    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, cx: view.x, cy: view.y, moved: false };
+    drag = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      cx: view.x,
+      cy: view.y,
+      moved: false
+    };
     foreground.setPointerCapture(event.pointerId);
   });
 
@@ -842,10 +866,12 @@
 
   foreground.addEventListener("pointerup", event => {
     if (!drag || drag.id !== event.pointerId) return;
+
     if (!drag.moved) {
       const rect = foreground.getBoundingClientRect();
       let nearest = 23;
       let selected = -1;
+
       hitPoints.forEach((point, index) => {
         const distance = Math.hypot(point.x - event.clientX + rect.left, point.y - event.clientY + rect.top);
         if (distance < nearest) {
@@ -853,12 +879,150 @@
           selected = index;
         }
       });
+
       if (selected !== -1) selectPoint(selected);
     }
+
     drag = null;
   });
 
   foreground.addEventListener("pointercancel", () => { drag = null; });
+
+  const analysisPanel = node("section", undefined, "flight-analysis");
+  analysisPanel.setAttribute("aria-label", "Answer comparison");
+  $("breakdown").after(analysisPanel);
+
+  const analysisStyle = node("style", `
+    .flight-analysis {
+      margin-block: 18px;
+      color: #f1e7ff;
+    }
+
+    .flight-analysis h4 {
+      margin: 0 0 6px;
+      color: #f1e7ff;
+    }
+
+    .flight-analysis > p {
+      margin: 0 0 12px;
+      color: #c9bddb;
+      font-size: .86rem;
+    }
+
+    .flight-analysis details {
+      margin-block: 8px;
+      border: 1px solid #5e6085;
+      background: #171a34;
+    }
+
+    .flight-analysis summary {
+      padding: 11px 12px;
+      cursor: pointer;
+      color: #e4d4ff;
+    }
+
+    .flight-analysis__body {
+      padding: 0 12px 12px;
+    }
+
+    .flight-analysis__body > p {
+      margin: 0 0 10px;
+    }
+
+    .flight-analysis__groups {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+      gap: 8px;
+    }
+
+    .flight-analysis__group {
+      min-width: 0;
+      background: #1b203d;
+      padding: 9px;
+    }
+
+    .flight-analysis__group h5 {
+      margin: 0;
+      color: #d7c3ff;
+      font: 700 .77rem/1.35 var(--mono);
+    }
+
+    .flight-analysis__group ol {
+      margin: 5px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .flight-analysis__row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      padding: 6px 0;
+      border-top: 1px solid #535478;
+      font-size: .86rem;
+    }
+
+    .flight-analysis__row span {
+      overflow-wrap: anywhere;
+      min-width: 0;
+    }
+
+    .flight-analysis__row strong {
+      color: #a0f4dc;
+      white-space: nowrap;
+      font-family: var(--mono);
+    }
+
+    .flight-analysis__group:last-child .flight-analysis__row strong {
+      color: #d7c3ff;
+    }
+  `);
+  analysisPanel.before(analysisStyle);
+
+  function analysisRow(label, jump) {
+    const row = node("li", undefined, "flight-analysis__row");
+    row.append(node("span", label), node("strong", format(jump)));
+    return row;
+  }
+
+  function analysisGroup(title, entries) {
+    const group = node("section", undefined, "flight-analysis__group");
+    const ranking = node("ol");
+    ranking.append(...entries.map(entry => analysisRow(entry.label, entry.jump)));
+    group.append(node("h5", title), ranking);
+    return group;
+  }
+
+  function renderAnswerComparison() {
+    analysisPanel.replaceChildren(
+      node("h4", "Answer comparison"),
+      node("p", "Compare the light-years each valid answer would have added in that round."),
+      ...mission.map((round, index) => {
+        const ranked = round.answers
+          .map(answer => ({ ...answer, jump: Math.hypot(answer.dx, answer.dy) }))
+          .sort((a, b) => b.jump - a.jump);
+
+        const count = Math.min(3, Math.floor(ranked.length / 2));
+        const details = node("details");
+        details.open = index === 0;
+
+        const body = node("div", undefined, "flight-analysis__body");
+        const chosen = node("ul", undefined, "route-log");
+        chosen.append(analysisRow("Your answer · " + path[index + 1].label, path[index + 1].jump));
+
+        const groups = node("div", undefined, "flight-analysis__groups");
+        groups.append(
+          analysisGroup("Best answers · longest jumps", ranked.slice(0, count)),
+          analysisGroup("Lowest-scoring answers · shortest jumps", ranked.slice(-count).reverse())
+        );
+
+        body.append(node("p", round.prompt), chosen, groups);
+        details.append(node("summary", "Round " + (index + 1) + " · " + round.topic), body);
+        return details;
+      })
+    );
+  }
 
   function renderReport() {
     const final = path.at(-1);
@@ -870,6 +1034,7 @@
       const button = node("button", undefined, "route-log__stop");
       const label = node("span", (index + 1) + " · " + point.label);
       const jump = node("strong", format(point.jump));
+
       button.type = "button";
       button.append(label, jump);
       button.addEventListener("click", () => {
@@ -891,6 +1056,7 @@
       return row;
     }));
 
+    renderAnswerComparison();
     prepareCard();
   }
 
@@ -898,6 +1064,7 @@
     const url = new URL(location.href);
     url.search = "";
     url.hash = "";
+
     return "Missionle #" + edition() + " · " + format(path.at(-1).distance) +
       " from Home Base\nFive jumps complete" + (url.protocol.startsWith("http") ? "\n" + url.href : "");
   }
@@ -925,6 +1092,7 @@
   function prepareCard() {
     const key = day + ":" + trail.map(answer => answer.id).join(":");
     if (cardKey === key) return;
+
     cardKey = key;
     if (cardUrl) URL.revokeObjectURL(cardUrl);
     cardUrl = "";
@@ -941,6 +1109,7 @@
     ctx.fillRect(0, 0, 1080, 1080);
     const rand = rng(hash(key));
     ctx.fillStyle = "#8a74bb";
+
     for (let i = 0; i < 245; i++) {
       const x = Math.floor(rand() * 1080);
       const y = Math.floor(rand() * 1080);
@@ -1000,6 +1169,7 @@
 
   $("share-image").addEventListener("click", async () => {
     if (!cardFile || $("summary").hidden) return;
+
     try {
       await navigator.share({ title: "Missionle Flight Report", text: resultText(), files: [cardFile] });
     } catch (error) {
