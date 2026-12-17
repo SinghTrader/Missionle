@@ -45,7 +45,6 @@
     "South Africa": ["RSA"],
     "South Korea": ["Korea Republic", "Republic of Korea"]
   };
-
   const prime = value => value > 1 && range(2, Math.floor(Math.sqrt(value))).every(divisor => value % divisor);
   const numerical = (prompt, values) => question(prompt, values.map(String));
   const sources = {
@@ -125,52 +124,58 @@
   };
 
   const practiceThemes = {
-    geography: [
-      ["Geography", question("Name one of the two countries that share the island of Hispaniola.", "Dominican Republic|Haiti")],
-      ["Geography", question("In the seven-continent model, name a continent whose English name starts with A.", "Asia|Africa|Australia|Antarctica")],
-      ["Geography", question("Name one of Canada’s three territories.", "Yukon|Northwest Territories|Nunavut", {
-        Yukon: ["The Yukon"], "Northwest Territories": ["NWT"]
-      })]
-    ],
-    film: [
-      ["Film", question("Name one of the three films in the original Star Wars trilogy.", "A New Hope|The Empire Strikes Back|Return of the Jedi", {
-        "A New Hope": ["Star Wars", "Star Wars Episode IV A New Hope", "Episode 4"],
-        "The Empire Strikes Back": ["Empire Strikes Back", "Star Wars Episode V The Empire Strikes Back", "Episode 5"],
-        "Return of the Jedi": ["Star Wars Episode VI Return of the Jedi", "Episode 6"]
-      })],
-      ["Film", question("Name one of the first three Harry Potter films.", "Harry Potter and the Sorcerer’s Stone|Harry Potter and the Chamber of Secrets|Harry Potter and the Prisoner of Azkaban", {
-        "Harry Potter and the Sorcerer’s Stone": ["Sorcerer's Stone", "Philosopher's Stone", "Harry Potter and the Philosopher's Stone"],
-        "Harry Potter and the Chamber of Secrets": ["Chamber of Secrets"],
-        "Harry Potter and the Prisoner of Azkaban": ["Prisoner of Azkaban"]
-      })],
-      ["Film", question("Name one of Riley’s five core emotions in the first Inside Out.", "Joy|Sadness|Anger|Fear|Disgust")]
-    ],
-    science: [
-      ["Science", question("Name one of the four commonly taught states of matter.", "Solid|Liquid|Gas|Plasma")],
-      ["Science", question("Name one of the four bases commonly found in DNA.", "Adenine|Cytosine|Guanine|Thymine", {
-        Adenine: ["A"], Cytosine: ["C"], Guanine: ["G"], Thymine: ["T"]
-      })],
-      ["Science", question("Name one of the two gases that together make up most of Earth's dry air by volume.", "Oxygen|Nitrogen", {
-        Oxygen: ["O2"], Nitrogen: ["N2"]
-      })]
-    ],
-    sports: [
-      ["Sports", question("Name one of the four Grand Slam tennis tournaments.", "Wimbledon|US Open|Australian Open|French Open", {
-        "French Open": ["Roland Garros"]
-      })],
-      ["Sports", question("Name one of the four legs in a competitive swimming medley.", "Freestyle|Breaststroke|Backstroke|Butterfly", {
-        Freestyle: ["Front crawl", "Crawl"], Butterfly: ["Fly"]
-      })],
-      ["Sports", question("Name one of the three weapons used in Olympic fencing.", "Foil|Sabre|Épée", { Sabre: ["Saber"] })]
-    ],
-    mixed: [
-      ["Music", question("Name one of the four members of the Beatles in their best-known lineup.", "John Lennon|Paul McCartney|George Harrison|Ringo Starr", {
-        "John Lennon": ["John", "Lennon"], "Paul McCartney": ["Paul", "McCartney"],
-        "George Harrison": ["George", "Harrison"], "Ringo Starr": ["Ringo"]
-      })],
-      ["Numbers", numerical("Type a positive whole number that divides 36 without a remainder.", [1, 2, 3, 4, 6, 9, 12, 18, 36])],
-      ["Calendar", question("Name a month in the fourth quarter of the calendar year.", "December|October|November", monthAliases)]
-    ]
+    geography: {
+      label: "Geography",
+      questions: [
+        ["Geography", question("What is the capital of France?", "Paris")],
+        ["Geography", question("What is the largest country in South America by area?", "Brazil", { Brazil: ["Brasil"] })],
+        ["Geography", question("Which country shares a land border with Germany?", "France|Austria|Netherlands|Switzerland|Poland|Denmark|Belgium|Czechia|Luxembourg", {
+          Czechia: ["Czech Republic"], Netherlands: ["Holland"]
+        })]
+      ]
+    },
+    film: {
+      label: "Film",
+      questions: [
+        ["Film", question("What kind of fish is Nemo in Finding Nemo?", "Clownfish")],
+        ["Film", question("Who plays Harry Potter in the original film series?", "Daniel Radcliffe", { "Daniel Radcliffe": ["Radcliffe"] })],
+        ["Film", question("Which actor stars as Peter Parker in a live-action Spider-Man film from 2002 through 2021?", "Tom Holland|Tobey Maguire|Andrew Garfield", {
+          "Tom Holland": ["Holland"], "Tobey Maguire": ["Maguire"], "Andrew Garfield": ["Garfield"]
+        })]
+      ]
+    },
+    science: {
+      label: "Science",
+      questions: [
+        ["Science", question("Which planet is nicknamed the Red Planet?", "Mars")],
+        ["Science", question("What force pulls falling objects toward Earth?", "Gravity", {
+          Gravity: ["Gravitation", "Gravitational force"]
+        })],
+        ["Science", question("Which gas is more abundant than argon in Earth's dry atmosphere?", "Oxygen|Nitrogen", {
+          Oxygen: ["O2"], Nitrogen: ["N2"]
+        })]
+      ]
+    },
+    sports: {
+      label: "Sports",
+      questions: [
+        ["Sports", question("What sport is played in the NBA?", "Basketball")],
+        ["Sports", question("What surface are Wimbledon matches played on?", "Grass", {
+          Grass: ["Grass court", "Grass courts", "Lawn"]
+        })],
+        ["Sports", question("Which country hosted a Summer Olympics from 2012 through 2024?", "France|United Kingdom|Japan|Brazil", {
+          "United Kingdom": ["UK", "Great Britain", "Britain"], Brazil: ["Brasil"]
+        })]
+      ]
+    },
+    mixed: {
+      label: "Mixed Trivia",
+      questions: [
+        ["Numbers", question("How many sides does a hexagon have?", ["6"], { "6": ["Six"] })],
+        ["Music", question("Which band released the song 'Hey Jude'?", "The Beatles", { "The Beatles": ["Beatles"] })],
+        ["Numbers", numerical("Which positive whole number, when squared, is greater than 10 and less than 50?", [4, 5, 6, 7])]
+      ]
+    }
   };
 
   function normalize(value) {
@@ -378,9 +383,9 @@
   function startPractice(theme) {
     if (!practiceMode || !Object.hasOwn(practiceThemes, theme)) return;
 
-    const label = $("practice-theme").selectedOptions[0].text;
+    const { label, questions } = practiceThemes[theme];
     practiceTheme = theme;
-    mission = practiceThemes[theme].map(([topic, selected], index) =>
+    mission = questions.map(([topic, selected], index) =>
       buildRound(selected, topic, "practice:" + theme + ":" + index));
 
     trail = [];
@@ -407,7 +412,7 @@
     $("play-title").textContent = next ? "Practice flight" : "Today's mission";
     $("daily-countdown").hidden = next;
     $("change-practice-theme").hidden = !next;
-    $("practice-retry").hidden = !next;
+    $("practice-report-actions").hidden = !next;
     $("report-status").textContent = next ? "Practice complete" : "Mission complete";
 
     if (next) {
@@ -426,10 +431,11 @@
 
   $("practice-form").addEventListener("submit", event => {
     event.preventDefault();
-    startPractice($("practice-theme").value);
+    startPractice(event.submitter?.value);
   });
 
   $("change-practice-theme").addEventListener("click", showPracticePicker);
+  $("report-change-theme").addEventListener("click", showPracticePicker);
   $("practice-retry").addEventListener("click", () => startPractice(practiceTheme));
   window.addEventListener("hashchange", syncPlayMode);
 
@@ -539,7 +545,9 @@
     const round = mission[trail.length];
     const { lookups } = round;
     const raw = $("answer").value.trim();
-    const input = /^\d+$/.test(round.answers[0].id) ? raw.normalize("NFKC") : normalize(raw);
+    const input = /^\d+$/.test(round.answers[0].id) && !/^[a-z]+$/i.test(raw)
+      ? raw.normalize("NFKC")
+      : normalize(raw);
     const answer = lookups.get(input);
     if (answer) return launchAnswer(answer);
 
@@ -1052,7 +1060,7 @@
   function renderAnswerComparison() {
     analysisPanel.replaceChildren(
       node("h4", "Answer comparison"),
-      node("p", "Compare the light-years each valid answer would have added in that round."),
+      node("p", "Review your answers and compare alternate jumps where available."),
       ...mission.map((round, index) => {
         const ranked = round.answers
           .map(answer => ({ ...answer, jump: Math.hypot(answer.dx, answer.dy) }))
@@ -1064,14 +1072,17 @@
         const body = node("div", undefined, "flight-analysis__body");
         const chosen = node("ul", undefined, "route-log");
         chosen.append(analysisRow("Your answer · " + path[index + 1].label, path[index + 1].jump));
+        body.append(node("p", round.prompt), chosen);
 
-        const groups = node("div", undefined, "flight-analysis__groups");
-        groups.append(
-          analysisGroup("Best answers · longest jumps", ranked.slice(0, count)),
-          analysisGroup("Lowest-scoring answers · shortest jumps", ranked.slice(-count).reverse())
-        );
+        if (count) {
+          const groups = node("div", undefined, "flight-analysis__groups");
+          groups.append(
+            analysisGroup("Best answers · longest jumps", ranked.slice(0, count)),
+            analysisGroup("Lowest-scoring answers · shortest jumps", ranked.slice(-count).reverse())
+          );
+          body.append(groups);
+        }
 
-        body.append(node("p", round.prompt), chosen, groups);
         details.append(node("summary", "Round " + (index + 1) + " · " + round.topic), body);
         return details;
       })
