@@ -9,12 +9,13 @@
   <meta property="og:title" content="Missionle — A new mission. Every day.">
   <meta property="og:description" content="Five questions, five jumps. How far from Home Base can you land?">
   <title>Missionle — A new mission. Every day.</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./mission.css?v=3">
   <link rel="stylesheet" href="./logo.css">
+  <link rel="stylesheet" href="./practice.css">
   <link rel="icon" type="image/png" href="./missionle-logo.png">
   <script defer src="./mission.js?v=3"></script>
-  <script defer src="./game.js?v=5"></script>
+  <script defer src="./game.js?v=6"></script>
 </head>
 <body>
   <a class="skip" href="#play">Skip to the quiz</a>
@@ -62,23 +63,44 @@
         <noscript><p class="panel">Enable JavaScript to launch a mission.</p></noscript>
         <p class="panel" id="game-load-status" role="status">Loading the flight deck…</p>
 
-        <section class="panel route-question" id="practice-picker" aria-labelledby="practice-title" hidden>
-          <h3 id="practice-title" tabindex="-1">Practice flight</h3>
-          <p>Pick a theme and plot a three-jump route. Practice uses its own questions and scores.</p>
-          <form id="practice-form" class="route-answer">
-            <label class="route-sr" for="practice-theme">Theme</label>
-            <select id="practice-theme" class="outline">
-              <option value="geography">Geography</option>
-              <option value="film">Film</option>
-              <option value="science">Science</option>
-              <option value="sports">Sports</option>
-              <option value="mixed">Mixed Trivia</option>
-            </select>
-            <button type="submit" class="button">Start practice flight</button>
-          </form>
-          <div class="game-actions route-share">
-            <a class="outline" href="./#play">Play today's mission</a>
+        <section class="panel practice-picker" id="practice-picker" aria-labelledby="practice-title" hidden>
+          <div class="practice-picker__header">
+            <h3 id="practice-title" tabindex="-1">Practice flight</h3>
+            <p>Choose a theme to launch a three-question flight.</p>
           </div>
+          <form id="practice-form" class="practice-themes">
+            <button class="practice-theme practice-theme--geography" type="submit" value="geography">
+              <span class="practice-theme__icon" aria-hidden="true">◎</span>
+              <strong>Geography</strong>
+              <span class="practice-theme__description">Capitals, countries and borders</span>
+              <span class="practice-theme__arrow" aria-hidden="true">↗</span>
+            </button>
+            <button class="practice-theme practice-theme--film" type="submit" value="film">
+              <span class="practice-theme__icon" aria-hidden="true">▷</span>
+              <strong>Film</strong>
+              <span class="practice-theme__description">Characters, actors and big-screen favourites</span>
+              <span class="practice-theme__arrow" aria-hidden="true">↗</span>
+            </button>
+            <button class="practice-theme practice-theme--science" type="submit" value="science">
+              <span class="practice-theme__icon" aria-hidden="true">✦</span>
+              <strong>Science</strong>
+              <span class="practice-theme__description">Space, forces and the air around us</span>
+              <span class="practice-theme__arrow" aria-hidden="true">↗</span>
+            </button>
+            <button class="practice-theme practice-theme--sports" type="submit" value="sports">
+              <span class="practice-theme__icon" aria-hidden="true">⚑</span>
+              <strong>Sports</strong>
+              <span class="practice-theme__description">Courts, leagues and Olympic hosts</span>
+              <span class="practice-theme__arrow" aria-hidden="true">↗</span>
+            </button>
+            <button class="practice-theme practice-theme--mixed" type="submit" value="mixed">
+              <span class="practice-theme__icon" aria-hidden="true">◇</span>
+              <strong>Mixed Trivia</strong>
+              <span class="practice-theme__description">A mix of numbers and music</span>
+              <span class="practice-theme__arrow" aria-hidden="true">↗</span>
+            </button>
+          </form>
+          <a class="outline practice-picker__daily" href="./#play">Play today's mission</a>
         </section>
 
         <div id="game" hidden>
@@ -86,7 +108,6 @@
             <div class="route-edition">
               <strong id="edition" class="edition">Daily mission</strong>
               <span id="daily-countdown">Next mission in <time id="timer">—</time></span>
-              <button type="button" class="route-text-button" id="change-practice-theme" hidden>Change theme</button>
             </div>
             <ol class="route-rounds" id="rounds" aria-label="Round progress"></ol>
             <div class="route-distance">
@@ -117,6 +138,9 @@
             <div class="question-meta">
               <span class="topic" id="topic"></span>
               <span id="question-number"></span>
+              <button type="button" class="outline practice-change" id="change-practice-theme" hidden>
+                <span aria-hidden="true">⇄</span> Change theme
+              </button>
             </div>
             <h3 id="question-title" tabindex="-1"></h3>
             <form id="answer-form" class="route-answer">
@@ -142,13 +166,18 @@
             </div>
             <ol class="route-log" id="breakdown" aria-label="Visited destinations"></ol>
             <div class="game-actions route-share">
-              <button type="button" class="button" id="practice-retry" hidden>Fly again ↻</button>
               <button type="button" class="outline" id="share">Copy result</button>
               <button type="button" class="outline" id="share-image" hidden>Share image</button>
               <a class="button" id="download-card" hidden>Download PNG</a>
             </div>
             <p class="muted" id="share-status" role="status"></p>
             <textarea id="share-text" rows="4" aria-label="Your shareable flight report" readonly hidden></textarea>
+            <div class="practice-report-actions" id="practice-report-actions" hidden>
+              <button type="button" class="button" id="practice-retry">Fly again <span aria-hidden="true">↻</span></button>
+              <button type="button" class="outline practice-change" id="report-change-theme">
+                <span aria-hidden="true">⇄</span> Change theme
+              </button>
+            </div>
           </article>
         </div>
       </section>
