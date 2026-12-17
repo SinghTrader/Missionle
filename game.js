@@ -31,21 +31,14 @@
   const months = list("January|February|March|April|May|June|July|August|September|October|November|December");
   const monthAliases = Object.fromEntries(months.map(month => [month, [month.slice(0, 3)]]));
   monthAliases.September.push("Sept");
-
   const filmTitles = list("Driving Miss Daisy|Dances with Wolves|The Silence of the Lambs|Unforgiven|Schindler’s List|Forrest Gump|Braveheart|The English Patient|Titanic|Shakespeare in Love|American Beauty|Gladiator|A Beautiful Mind|Chicago|The Lord of the Rings: The Return of the King|Million Dollar Baby|Crash|The Departed|No Country for Old Men|Slumdog Millionaire|The Hurt Locker|The King’s Speech|The Artist|Argo|12 Years a Slave|Birdman|Spotlight|Moonlight|The Shape of Water|Green Book|Parasite|Nomadland|CODA|Everything Everywhere All at Once|Oppenheimer|Anora");
 
   const filmAliases = {
-    "The Lord of the Rings: The Return of the King": [
-      "The Return of the King",
-      "Return of the King",
-      "Lord of the Rings Return of the King",
-      "LOTR Return of the King"
-    ],
+    "The Lord of the Rings: The Return of the King": ["The Return of the King", "Return of the King", "Lord of the Rings Return of the King", "LOTR Return of the King"],
     Birdman: ["Birdman or The Unexpected Virtue of Ignorance"],
     "12 Years a Slave": ["Twelve Years a Slave"],
     "Everything Everywhere All at Once": ["EEAAO"]
   };
-
   const hostNames = {
     Germany: ["West Germany", "Federal Republic of Germany", "Deutschland"],
     "United States": ["USA", "US", "United States of America"],
@@ -55,7 +48,6 @@
 
   const prime = value => value > 1 && range(2, Math.floor(Math.sqrt(value))).every(divisor => value % divisor);
   const numerical = (prompt, values) => question(prompt, values.map(String));
-
   const sources = {
     Geography: "https://unstats.un.org/unsd/methodology/m49/overview",
     Space: "https://science.nasa.gov/solar-system/",
@@ -75,10 +67,8 @@
       }),
       question("Name one of the five Nordic countries.", "Sweden|Norway|Denmark|Finland|Iceland"),
       question("Name one of the five oceans.", "Pacific|Atlantic|Indian|Arctic|Southern", {
-        Pacific: ["Pacific Ocean", "the Pacific"],
-        Atlantic: ["Atlantic Ocean", "the Atlantic"],
-        Indian: ["Indian Ocean", "the Indian Ocean"],
-        Arctic: ["Arctic Ocean", "the Arctic Ocean"],
+        Pacific: ["Pacific Ocean", "the Pacific"], Atlantic: ["Atlantic Ocean", "the Atlantic"],
+        Indian: ["Indian Ocean", "the Indian Ocean"], Arctic: ["Arctic Ocean", "the Arctic Ocean"],
         Southern: ["Southern Ocean", "Antarctic Ocean", "the Southern Ocean"]
       }),
       question("Name a country that is part of Great Britain.", "England|Scotland|Wales")
@@ -134,6 +124,55 @@
     ]
   };
 
+  const practiceThemes = {
+    geography: [
+      ["Geography", question("Name one of the two countries that share the island of Hispaniola.", "Dominican Republic|Haiti")],
+      ["Geography", question("In the seven-continent model, name a continent whose English name starts with A.", "Asia|Africa|Australia|Antarctica")],
+      ["Geography", question("Name one of Canada’s three territories.", "Yukon|Northwest Territories|Nunavut", {
+        Yukon: ["The Yukon"], "Northwest Territories": ["NWT"]
+      })]
+    ],
+    film: [
+      ["Film", question("Name one of the three films in the original Star Wars trilogy.", "A New Hope|The Empire Strikes Back|Return of the Jedi", {
+        "A New Hope": ["Star Wars", "Star Wars Episode IV A New Hope", "Episode 4"],
+        "The Empire Strikes Back": ["Empire Strikes Back", "Star Wars Episode V The Empire Strikes Back", "Episode 5"],
+        "Return of the Jedi": ["Star Wars Episode VI Return of the Jedi", "Episode 6"]
+      })],
+      ["Film", question("Name one of the first three Harry Potter films.", "Harry Potter and the Sorcerer’s Stone|Harry Potter and the Chamber of Secrets|Harry Potter and the Prisoner of Azkaban", {
+        "Harry Potter and the Sorcerer’s Stone": ["Sorcerer's Stone", "Philosopher's Stone", "Harry Potter and the Philosopher's Stone"],
+        "Harry Potter and the Chamber of Secrets": ["Chamber of Secrets"],
+        "Harry Potter and the Prisoner of Azkaban": ["Prisoner of Azkaban"]
+      })],
+      ["Film", question("Name one of Riley’s five core emotions in the first Inside Out.", "Joy|Sadness|Anger|Fear|Disgust")]
+    ],
+    science: [
+      ["Science", question("Name one of the four commonly taught states of matter.", "Solid|Liquid|Gas|Plasma")],
+      ["Science", question("Name one of the four bases commonly found in DNA.", "Adenine|Cytosine|Guanine|Thymine", {
+        Adenine: ["A"], Cytosine: ["C"], Guanine: ["G"], Thymine: ["T"]
+      })],
+      ["Science", question("Name one of the two gases that together make up most of Earth's dry air by volume.", "Oxygen|Nitrogen", {
+        Oxygen: ["O2"], Nitrogen: ["N2"]
+      })]
+    ],
+    sports: [
+      ["Sports", question("Name one of the four Grand Slam tennis tournaments.", "Wimbledon|US Open|Australian Open|French Open", {
+        "French Open": ["Roland Garros"]
+      })],
+      ["Sports", question("Name one of the four legs in a competitive swimming medley.", "Freestyle|Breaststroke|Backstroke|Butterfly", {
+        Freestyle: ["Front crawl", "Crawl"], Butterfly: ["Fly"]
+      })],
+      ["Sports", question("Name one of the three weapons used in Olympic fencing.", "Foil|Sabre|Épée", { Sabre: ["Saber"] })]
+    ],
+    mixed: [
+      ["Music", question("Name one of the four members of the Beatles in their best-known lineup.", "John Lennon|Paul McCartney|George Harrison|Ringo Starr", {
+        "John Lennon": ["John", "Lennon"], "Paul McCartney": ["Paul", "McCartney"],
+        "George Harrison": ["George", "Harrison"], "Ringo Starr": ["Ringo"]
+      })],
+      ["Numbers", numerical("Type a positive whole number that divides 36 without a remainder.", [1, 2, 3, 4, 6, 9, 12, 18, 36])],
+      ["Calendar", question("Name a month in the fourth quarter of the calendar year.", "December|October|November", monthAliases)]
+    ]
+  };
+
   function normalize(value) {
     return String(value).normalize("NFKD").toLowerCase().replace(/&/g, " and ")
       .replace(/[^a-z0-9]/g, "");
@@ -159,8 +198,8 @@
 
   function findCorrection(input, lookups) {
     if (!/^[a-z]{5,}$/.test(input)) return null;
-
     let match = null;
+
     for (const [candidate, answer] of lookups) {
       if (!/^[a-z]{4,}$/.test(candidate) || !oneEditAway(input, candidate)) continue;
       if (match && match.id !== answer.id) return null;
@@ -186,26 +225,29 @@
       const topic = topics[(start + index) % topics.length];
       const variants = pools[topic];
       const selected = variants[(bucket + topics.indexOf(topic)) % variants.length];
-
-      const answers = selected.answers.map((label, rank) => {
-        const id = normalize(label);
-        const tier = rank / Math.max(1, selected.answers.length - 1);
-        const jump = 1050 + Math.round(tier * 1420 / 10) * 10;
-        const bearing = -33 + hash(day + ":" + topic + ":" + id) % 67;
-        const angle = bearing * Math.PI / 180;
-        return { label, id, jump, dx: Math.round(Math.cos(angle) * jump), dy: Math.round(Math.sin(angle) * jump) };
-      });
-
-      const lookups = new Map();
-      for (const answer of answers) {
-        for (const alias of [answer.label, ...(selected.aliases[answer.label] || [])]) {
-          lookups.set(normalize(alias), answer);
-          if (/^[A-Z]/.test(answer.label)) lookups.set(normalize("the " + alias), answer);
-        }
-      }
-
-      return { ...selected, topic, answers, lookups, source: sources[topic] };
+      return buildRound(selected, topic, day, sources[topic]);
     });
+  }
+
+  function buildRound(selected, topic, seed, source) {
+    const answers = selected.answers.map((label, rank) => {
+      const id = normalize(label);
+      const tier = rank / Math.max(1, selected.answers.length - 1);
+      const jump = 1050 + Math.round(tier * 1420 / 10) * 10;
+      const bearing = -33 + hash(seed + ":" + topic + ":" + id) % 67;
+      const angle = bearing * Math.PI / 180;
+      return { label, id, jump, dx: Math.round(Math.cos(angle) * jump), dy: Math.round(Math.sin(angle) * jump) };
+    });
+
+    const lookups = new Map();
+    for (const answer of answers) {
+      for (const alias of [answer.label, ...(selected.aliases[answer.label] || [])]) {
+        lookups.set(normalize(alias), answer);
+        if (/^[A-Z]/.test(answer.label)) lookups.set(normalize("the " + alias), answer);
+      }
+    }
+
+    return { ...selected, topic, answers, lookups, source };
   }
 
   function destination(from, answer) {
@@ -216,6 +258,7 @@
 
   function readTrail(value, mission = makeDaily(value)) {
     const result = [];
+
     for (const [index, round] of mission.entries()) {
       const key = prefix + value + ":" + index;
       let id = memory.get(key);
@@ -231,6 +274,7 @@
       if (!answer) break;
       result.push(answer);
     }
+
     return result;
   }
 
@@ -264,6 +308,9 @@
   let cardUrl = "";
   let cardFile = null;
   let cardKey = "";
+  let practiceMode = false;
+  let practiceTheme = "";
+  let flightRun = 0;
 
   function edition() {
     return String(Math.max(0, day - launch) + 1).padStart(3, "0");
@@ -274,6 +321,8 @@
   }
 
   function tick() {
+    if (practiceMode) return;
+
     const today = currentDay();
     if (day !== today) startDay(today);
 
@@ -292,6 +341,16 @@
     path = routeFrom(trail);
     focusPoint = path.length - 1;
     $("edition").textContent = "Mission #" + edition() + " · " + calendar.format(day * dayMs);
+    resetReport();
+    render();
+    paintSky();
+    fitMap();
+    if ($("stats").open) renderStats();
+  }
+
+  function resetReport() {
+    flightRun++;
+    $("feedback").textContent = "";
     $("share-text").hidden = true;
     if (cardUrl) URL.revokeObjectURL(cardUrl);
     cardUrl = "";
@@ -299,11 +358,80 @@
     cardKey = "";
     $("share-status").textContent = "";
     $("share").textContent = "Copy result";
-    render();
+    $("download-card").hidden = true;
+    $("share-image").hidden = true;
+  }
+
+  function showPracticePicker() {
+    pending = false;
+    flight = null;
+    clearCorrection();
+    resetReport();
+    game.hidden = true;
+    $("practice-picker").hidden = false;
+
+    requestAnimationFrame(() => {
+      if (practiceMode && !$("practice-picker").hidden) $("practice-title").focus();
+    });
+  }
+
+  function startPractice(theme) {
+    if (!practiceMode || !Object.hasOwn(practiceThemes, theme)) return;
+
+    const label = $("practice-theme").selectedOptions[0].text;
+    practiceTheme = theme;
+    mission = practiceThemes[theme].map(([topic, selected], index) =>
+      buildRound(selected, topic, "practice:" + theme + ":" + index));
+
+    trail = [];
+    path = [home];
+    focusPoint = 0;
+    flight = null;
+    pending = false;
+    $("edition").textContent = "Practice · " + label;
+    $("practice-picker").hidden = true;
+    game.hidden = false;
+    resetReport();
+    render(true);
+    resizeMap();
     paintSky();
     fitMap();
-    if ($("stats").open) renderStats();
   }
+
+  function syncPlayMode() {
+    const url = new URL(location.href);
+    const next = url.searchParams.get("mode") === "practice" && url.hash === "#play";
+    if (next === practiceMode) return;
+
+    practiceMode = next;
+    $("play-title").textContent = next ? "Practice flight" : "Today's mission";
+    $("daily-countdown").hidden = next;
+    $("change-practice-theme").hidden = !next;
+    $("practice-retry").hidden = !next;
+    $("report-status").textContent = next ? "Practice complete" : "Mission complete";
+
+    if (next) {
+      showPracticePicker();
+    } else {
+      url.searchParams.delete("mode");
+      window.history.replaceState(window.history.state, "", url);
+      practiceTheme = "";
+      $("practice-picker").hidden = true;
+      game.hidden = false;
+      startDay(currentDay());
+      tick();
+      resizeMap();
+    }
+  }
+
+  $("practice-form").addEventListener("submit", event => {
+    event.preventDefault();
+    startPractice($("practice-theme").value);
+  });
+
+  $("change-practice-theme").addEventListener("click", showPracticePicker);
+  $("practice-retry").addEventListener("click", () => startPractice(practiceTheme));
+  window.addEventListener("hashchange", syncPlayMode);
 
   function node(tag, label, className) {
     const element = document.createElement(tag);
@@ -315,9 +443,9 @@
   function render(focus = false) {
     clearCorrection();
     const step = trail.length;
-    const done = step === rounds;
+    const done = step === mission.length;
 
-    $("rounds").replaceChildren(...Array.from({ length: rounds }, (_, i) => {
+    $("rounds").replaceChildren(...Array.from({ length: mission.length }, (_, i) => {
       const dot = node("li", i < step ? "✓" : String(i + 1), i < step ? "round done" : "round");
       dot.setAttribute("aria-label", "Round " + (i + 1) + (i < step ? " completed" : ""));
       if (i === step) dot.setAttribute("aria-current", "step");
@@ -335,7 +463,7 @@
     } else {
       const question = mission[step];
       $("topic").textContent = question.topic;
-      $("question-number").textContent = "Round " + (step + 1) + " / " + rounds;
+      $("question-number").textContent = "Round " + (step + 1) + " / " + mission.length;
       $("question-title").textContent = question.prompt;
       $("answer").value = "";
       $("answer").removeAttribute("aria-invalid");
@@ -356,9 +484,8 @@
   }
 
   $("answer-hint").addEventListener("click", () => {
-    if (pending || flight || trail.length >= rounds) return;
+    if (game.hidden || pending || flight || trail.length >= mission.length) return;
     clearCorrection();
-
     const answer = mission[trail.length].answers[0].label;
     const hint = /^\d+$/.test(answer)
       ? "One valid answer is between " + Math.max(0, Number(answer) - 3) + " and " + (Number(answer) + 3) + "."
@@ -406,22 +533,18 @@
   $("answer-form").addEventListener("submit", event => {
     event.preventDefault();
     tick();
-    if (pending || flight || trail.length >= rounds) return;
+    if (game.hidden || pending || flight || trail.length >= mission.length) return;
 
     clearCorrection();
     const round = mission[trail.length];
     const { lookups } = round;
     const raw = $("answer").value.trim();
-    const input = /^\d+$/.test(round.answers[0].id)
-      ? raw.normalize("NFKC")
-      : normalize(raw);
-
+    const input = /^\d+$/.test(round.answers[0].id) ? raw.normalize("NFKC") : normalize(raw);
     const answer = lookups.get(input);
     if (answer) return launchAnswer(answer);
 
     $("answer").setAttribute("aria-invalid", "true");
     correction = findCorrection(input, lookups);
-
     if (correction) {
       $("feedback").textContent = "Did you mean “" + correction.label + "”?";
       $("use-suggestion").hidden = false;
@@ -439,10 +562,12 @@
     $("answer-hint").hidden = true;
 
     const value = day;
+    const run = flightRun;
     const count = trail.length;
-    const updated = await commit(value, count, answer);
+    const updated = practiceMode ? [...trail, answer] : await commit(value, count, answer);
 
-    if (day !== value || currentDay() !== value) {
+    if (run !== flightRun) return;
+    if (!practiceMode && (day !== value || currentDay() !== value)) {
       tick();
       return;
     }
@@ -488,10 +613,12 @@
 
   window.addEventListener("storage", event => {
     if (event.key !== null && !event.key.startsWith(prefix)) return;
+    if (practiceMode) return;
+
     tick();
     if (flight || pending) return;
-
     const updated = readTrail(day, mission);
+
     if (updated.map(item => item.id).join(":") !== trail.map(item => item.id).join(":")) {
       trail = updated;
       path = routeFrom(trail);
@@ -499,6 +626,7 @@
       render();
       fitMap();
     }
+
     if ($("stats").open) renderStats();
   });
 
@@ -527,7 +655,7 @@
 
     const width = sky.width;
     const height = sky.height;
-    const rand = rng(hash(day + ":sky"));
+    const rand = rng(hash((practiceMode ? practiceTheme : day) + ":sky"));
     bg.fillStyle = "#0e1028";
     bg.fillRect(0, 0, width, height);
 
@@ -547,6 +675,7 @@
       const y = Math.floor(rand() * height);
       bg.fillStyle = stars[Math.floor(rand() * stars.length)];
       bg.fillRect(x, y, 1, 1);
+
       if (i % 43 === 0) {
         bg.fillRect(x, y - 2, 1, 5);
         bg.fillRect(x - 2, y, 5, 1);
@@ -641,7 +770,7 @@
   }
 
   function hiddenPoints() {
-    if (trail.length >= rounds) return [];
+    if (trail.length >= mission.length) return [];
     const previous = flight?.target || path.at(-1);
     const options = mission[trail.length].answers;
     const indices = [0, Math.floor(options.length / 2), options.length - 1];
@@ -654,6 +783,7 @@
     const minX = Math.min(...x), maxX = Math.max(...x);
     const minY = Math.min(...y), maxY = Math.max(...y);
     const padding = mapWidth < 480 ? 100 : 156;
+
     return {
       x: (minX + maxX) / 2,
       y: (minY + maxY) / 2,
@@ -745,10 +875,7 @@
     map.strokeStyle = "#91f5d6";
     map.lineWidth = 2.4;
     map.setLineDash([7, 5]);
-
-    for (let i = 1; i < visible.length; i++) {
-      drawSegment(map, visible[i - 1], visible[i]);
-    }
+    for (let i = 1; i < visible.length; i++) drawSegment(map, visible[i - 1], visible[i]);
 
     let ship = previous;
     if (flight) {
@@ -768,9 +895,7 @@
       }
 
       planetScene(map, point.x, point.y, i ? 13 : 16, palette[i % palette.length], i === 3);
-      if (i === focusPoint || i === 0 || (mapWidth >= 660 && visible.length > 1)) {
-        pointLabel(map, point, path[i].label);
-      }
+      if (i === focusPoint || i === 0 || (mapWidth >= 660 && visible.length > 1)) pointLabel(map, point, path[i].label);
     }
 
     map.save();
@@ -783,11 +908,11 @@
 
   function queueMap() {
     if (frame || !mapWidth) return;
+
     frame = requestAnimationFrame(now => {
       frame = 0;
-
       if (flight) {
-        if (currentDay() !== day) {
+        if (!practiceMode && currentDay() !== day) {
           tick();
           return;
         }
@@ -805,7 +930,6 @@
         if (flight.progress >= 1) land();
         else queueMap();
       }
-
       drawMap();
     });
   }
@@ -841,14 +965,7 @@
 
   foreground.addEventListener("pointerdown", event => {
     if (event.button !== 0 || !event.isPrimary) return;
-    drag = {
-      id: event.pointerId,
-      x: event.clientX,
-      y: event.clientY,
-      cx: view.x,
-      cy: view.y,
-      moved: false
-    };
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, cx: view.x, cy: view.y, moved: false };
     foreground.setPointerCapture(event.pointerId);
   });
 
@@ -871,7 +988,6 @@
       const rect = foreground.getBoundingClientRect();
       let nearest = 23;
       let selected = -1;
-
       hitPoints.forEach((point, index) => {
         const distance = Math.hypot(point.x - event.clientX + rect.left, point.y - event.clientY + rect.top);
         if (distance < nearest) {
@@ -879,7 +995,6 @@
           selected = index;
         }
       });
-
       if (selected !== -1) selectPoint(selected);
     }
 
@@ -893,90 +1008,30 @@
   $("breakdown").after(analysisPanel);
 
   const analysisStyle = node("style", `
-    .flight-analysis {
-      margin-block: 18px;
-      color: #f1e7ff;
-    }
-
-    .flight-analysis h4 {
-      margin: 0 0 6px;
-      color: #f1e7ff;
-    }
-
-    .flight-analysis > p {
-      margin: 0 0 12px;
-      color: #c9bddb;
-      font-size: .86rem;
-    }
-
+    .flight-analysis { margin-block: 18px; color: #f1e7ff; }
+    .flight-analysis h4 { margin: 0 0 6px; color: #f1e7ff; }
+    .flight-analysis > p { margin: 0 0 12px; color: #c9bddb; font-size: .86rem; }
     .flight-analysis details {
-      margin-block: 8px;
-      border: 1px solid #5e6085;
-      background: #171a34;
+      margin-block: 8px; border: 1px solid #5e6085; background: #171a34;
     }
-
     .flight-analysis summary {
-      padding: 11px 12px;
-      cursor: pointer;
-      color: #e4d4ff;
+      padding: 11px 12px; cursor: pointer; color: #e4d4ff;
     }
-
-    .flight-analysis__body {
-      padding: 0 12px 12px;
-    }
-
-    .flight-analysis__body > p {
-      margin: 0 0 10px;
-    }
-
+    .flight-analysis__body { padding: 0 12px 12px; }
+    .flight-analysis__body > p { margin: 0 0 10px; }
     .flight-analysis__groups {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
-      gap: 8px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr)); gap: 8px;
     }
-
-    .flight-analysis__group {
-      min-width: 0;
-      background: #1b203d;
-      padding: 9px;
-    }
-
-    .flight-analysis__group h5 {
-      margin: 0;
-      color: #d7c3ff;
-      font: 700 .77rem/1.35 var(--mono);
-    }
-
-    .flight-analysis__group ol {
-      margin: 5px 0 0;
-      padding: 0;
-      list-style: none;
-    }
-
+    .flight-analysis__group { min-width: 0; background: #1b203d; padding: 9px; }
+    .flight-analysis__group h5 { margin: 0; color: #d7c3ff; font: 700 .77rem/1.35 var(--mono); }
+    .flight-analysis__group ol { margin: 5px 0 0; padding: 0; list-style: none; }
     .flight-analysis__row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 8px;
-      padding: 6px 0;
-      border-top: 1px solid #535478;
-      font-size: .86rem;
+      display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+      padding: 6px 0; border-top: 1px solid #535478; font-size: .86rem;
     }
-
-    .flight-analysis__row span {
-      overflow-wrap: anywhere;
-      min-width: 0;
-    }
-
-    .flight-analysis__row strong {
-      color: #a0f4dc;
-      white-space: nowrap;
-      font-family: var(--mono);
-    }
-
-    .flight-analysis__group:last-child .flight-analysis__row strong {
-      color: #d7c3ff;
-    }
+    .flight-analysis__row span { overflow-wrap: anywhere; min-width: 0; }
+    .flight-analysis__row strong { color: #a0f4dc; white-space: nowrap; font-family: var(--mono); }
+    .flight-analysis__group:last-child .flight-analysis__row strong { color: #d7c3ff; }
   `);
   analysisPanel.before(analysisStyle);
 
@@ -1006,7 +1061,6 @@
         const count = Math.min(3, Math.floor(ranked.length / 2));
         const details = node("details");
         details.open = index === 0;
-
         const body = node("div", undefined, "flight-analysis__body");
         const chosen = node("ul", undefined, "route-log");
         chosen.append(analysisRow("Your answer · " + path[index + 1].label, path[index + 1].jump));
@@ -1034,7 +1088,6 @@
       const button = node("button", undefined, "route-log__stop");
       const label = node("span", (index + 1) + " · " + point.label);
       const jump = node("strong", format(point.jump));
-
       button.type = "button";
       button.append(label, jump);
       button.addEventListener("click", () => {
@@ -1065,22 +1118,29 @@
     url.search = "";
     url.hash = "";
 
-    return "Missionle #" + edition() + " · " + format(path.at(-1).distance) +
-      " from Home Base\nFive jumps complete" + (url.protocol.startsWith("http") ? "\n" + url.href : "");
+    if (practiceMode) {
+      url.searchParams.set("mode", "practice");
+      url.hash = "play";
+    }
+
+    const title = practiceMode ? "Missionle Practice" : "Missionle #" + edition();
+    const completed = practiceMode ? "Three jumps complete" : "Five jumps complete";
+    return title + " · " + format(path.at(-1).distance) + " from Home Base\n" +
+      completed + (url.protocol.startsWith("http") ? "\n" + url.href : "");
   }
 
   $("share").addEventListener("click", async () => {
-    if (path.length !== rounds + 1) return;
-    const value = day;
+    if (path.length !== mission.length + 1) return;
+    const run = flightRun;
     const text = resultText();
 
     try {
       await navigator.clipboard.writeText(text);
-      if (day !== value) return;
+      if (flightRun !== run) return;
       $("share-status").textContent = "Flight Report copied.";
       $("share").textContent = "Copied!";
     } catch {
-      if (day !== value) return;
+      if (flightRun !== run) return;
       $("share-text").value = text;
       $("share-text").hidden = false;
       $("share-text").focus();
@@ -1090,7 +1150,8 @@
   });
 
   function prepareCard() {
-    const key = day + ":" + trail.map(answer => answer.id).join(":");
+    const routeId = trail.map(answer => answer.id).join(":");
+    const key = flightRun + ":" + routeId;
     if (cardKey === key) return;
 
     cardKey = key;
@@ -1107,9 +1168,8 @@
 
     ctx.fillStyle = "#101229";
     ctx.fillRect(0, 0, 1080, 1080);
-    const rand = rng(hash(key));
+    const rand = rng(hash((practiceMode ? practiceTheme : day) + ":" + routeId));
     ctx.fillStyle = "#8a74bb";
-
     for (let i = 0; i < 245; i++) {
       const x = Math.floor(rand() * 1080);
       const y = Math.floor(rand() * 1080);
@@ -1128,7 +1188,7 @@
     }
 
     text("MISSIONLE", 94, 151, 44, "#9af4d9");
-    text("FLIGHT REPORT / MISSION " + edition(), 94, 237, 31, "#cfbaff");
+    text(practiceMode ? "FLIGHT REPORT / PRACTICE" : "FLIGHT REPORT / MISSION " + edition(), 94, 237, 31, "#cfbaff");
     text(format(path.at(-1).distance), 92, 381, 100, "#f5eeff");
     text("FROM HOME BASE", 95, 445, 27, "#d0bff0");
 
@@ -1156,7 +1216,7 @@
 
     canvas.toBlob(blob => {
       if (!blob || cardKey !== key || $("summary").hidden) return;
-      const filename = "missionle-" + edition() + ".png";
+      const filename = "missionle-" + (practiceMode ? "practice-" + practiceTheme : edition()) + ".png";
       cardUrl = URL.createObjectURL(blob);
       $("download-card").href = cardUrl;
       $("download-card").download = filename;
@@ -1178,12 +1238,13 @@
   });
 
   function renderStats() {
+    const today = currentDay();
     const days = new Set();
 
     function collect(key) {
       if (!key?.startsWith(prefix)) return;
       const value = Number(key.slice(prefix.length).split(":")[0]);
-      if (Number.isInteger(value) && value <= day) days.add(value);
+      if (Number.isInteger(value) && value <= today) days.add(value);
     }
 
     try {
@@ -1191,6 +1252,7 @@
     } catch {
       storageAvailable = false;
     }
+
     for (const key of memory.keys()) collect(key);
 
     const completed = new Map();
@@ -1214,7 +1276,7 @@
     const metrics = [
       ["Missions completed", completed.size],
       ["Best distance", completed.size ? format(best) : "—"],
-      ["Current streak", previous >= day - 1 ? streak : 0],
+      ["Current streak", previous >= today - 1 ? streak : 0],
       ["Longest streak", longest]
     ];
 
@@ -1225,7 +1287,7 @@
     }));
 
     $("history").replaceChildren(...Array.from({ length: 7 }, (_, i) => {
-      const value = day - i;
+      const value = today - i;
       const item = node("li");
       item.append(
         node("span", calendar.format(value * dayMs)),
@@ -1257,6 +1319,7 @@
 
   tick();
   game.hidden = false;
+  syncPlayMode();
   resizeMap();
   window.setInterval(tick, 1000);
   $("game-load-status").hidden = true;
