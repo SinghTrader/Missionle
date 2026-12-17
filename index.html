@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="./logo.css">
   <link rel="icon" type="image/png" href="./missionle-logo.png">
   <script defer src="./mission.js?v=3"></script>
-  <script defer src="./game.js?v=4"></script>
+  <script defer src="./game.js?v=5"></script>
 </head>
 <body>
   <a class="skip" href="#play">Skip to the quiz</a>
@@ -38,7 +38,10 @@
         <p class="eyebrow"><span aria-hidden="true"></span>The daily space quiz</p>
         <h1 id="title">A new mission.<br><em>Every day.</em></h1>
         <p class="lead">Answer five daily trivia questions and chart your own route through space.</p>
-        <a class="how-link" href="#how">Learn the rules <span aria-hidden="true">↘</span></a>
+        <div>
+          <a class="how-link" href="./?mode=practice#play">Practice flight <span aria-hidden="true">↗</span></a>
+          <a class="how-link" href="#how">Learn the rules <span aria-hidden="true">↘</span></a>
+        </div>
 
         <div class="art" aria-hidden="true">
           <div class="art-grid"></div>
@@ -56,14 +59,34 @@
 
       <section class="play route-game" id="play" aria-labelledby="play-title" tabindex="-1">
         <h2 class="route-sr" id="play-title">Today's mission</h2>
-        <noscript><p class="panel">Enable JavaScript to launch today's mission.</p></noscript>
-        <p class="panel" id="game-load-status" role="status">Loading today’s mission…</p>
+        <noscript><p class="panel">Enable JavaScript to launch a mission.</p></noscript>
+        <p class="panel" id="game-load-status" role="status">Loading the flight deck…</p>
+
+        <section class="panel route-question" id="practice-picker" aria-labelledby="practice-title" hidden>
+          <h3 id="practice-title" tabindex="-1">Practice flight</h3>
+          <p>Pick a theme and plot a three-jump route. Practice uses its own questions and scores.</p>
+          <form id="practice-form" class="route-answer">
+            <label class="route-sr" for="practice-theme">Theme</label>
+            <select id="practice-theme" class="outline">
+              <option value="geography">Geography</option>
+              <option value="film">Film</option>
+              <option value="science">Science</option>
+              <option value="sports">Sports</option>
+              <option value="mixed">Mixed Trivia</option>
+            </select>
+            <button type="submit" class="button">Start practice flight</button>
+          </form>
+          <div class="game-actions route-share">
+            <a class="outline" href="./#play">Play today's mission</a>
+          </div>
+        </section>
 
         <div id="game" hidden>
           <div class="route-hud">
             <div class="route-edition">
               <strong id="edition" class="edition">Daily mission</strong>
-              <span>Next mission in <time id="timer">—</time></span>
+              <span id="daily-countdown">Next mission in <time id="timer">—</time></span>
+              <button type="button" class="route-text-button" id="change-practice-theme" hidden>Change theme</button>
             </div>
             <ol class="route-rounds" id="rounds" aria-label="Round progress"></ol>
             <div class="route-distance">
@@ -111,7 +134,7 @@
           </article>
 
           <article class="panel summary route-report" id="summary" aria-labelledby="summary-title" hidden>
-            <p class="eyebrow"><span aria-hidden="true"></span>Mission complete</p>
+            <p class="eyebrow"><span aria-hidden="true"></span><b id="report-status">Mission complete</b></p>
             <h3 id="summary-title" tabindex="-1">Flight Report</h3>
             <div class="route-report__metrics">
               <div><span>From Home Base</span><strong id="total"></strong></div>
@@ -119,6 +142,7 @@
             </div>
             <ol class="route-log" id="breakdown" aria-label="Visited destinations"></ol>
             <div class="game-actions route-share">
+              <button type="button" class="button" id="practice-retry" hidden>Fly again ↻</button>
               <button type="button" class="outline" id="share">Copy result</button>
               <button type="button" class="outline" id="share-image" hidden>Share image</button>
               <a class="button" id="download-card" hidden>Download PNG</a>
@@ -168,7 +192,7 @@
         </details>
         <details>
           <summary>Can I come back later?</summary>
-          <p>Your locked-in answers and stats are saved in this browser when storage is available. You can resume the same mission until the next reset.</p>
+          <p>Your locked-in daily answers and stats are saved in this browser when storage is available. You can resume the same daily mission until the next reset.</p>
         </details>
       </div>
     </section>
@@ -195,10 +219,8 @@
 
   <script>
     document.addEventListener("DOMContentLoaded", () => {
-      if (document.getElementById("game").hidden) {
-        document.getElementById("game-load-status").textContent =
-          "The mission could not start. Refresh the page to try again.";
-      }
+      const status = document.getElementById("game-load-status");
+      if (!status.hidden) status.textContent = "The mission could not start. Refresh the page to try again.";
     });
   </script>
 </body>
