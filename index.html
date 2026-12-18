@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -9,13 +10,14 @@
   <meta property="og:title" content="Missionle — A new mission. Every day.">
   <meta property="og:description" content="Five questions, five jumps. How far from Home Base can you land?">
   <title>Missionle — A new mission. Every day.</title>
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="./mission.css?v=3">
-  <link rel="stylesheet" href="./logo.css">
   <link rel="stylesheet" href="./practice.css">
+  <link rel="stylesheet" href="./archive.css">
+  <link rel="stylesheet" href="./logo.css">
   <link rel="icon" type="image/png" href="./missionle-logo.png">
   <script defer src="./mission.js?v=3"></script>
-  <script defer src="./game.js?v=6"></script>
+  <script defer src="./game.js?v=7"></script>
 </head>
 <body>
   <a class="skip" href="#play">Skip to the quiz</a>
@@ -41,6 +43,7 @@
         <p class="lead">Answer five daily trivia questions and chart your own route through space.</p>
         <div>
           <a class="how-link" href="./?mode=practice#play">Practice flight <span aria-hidden="true">↗</span></a>
+          <a class="how-link" href="./?mode=archive#play">Mission archive <span aria-hidden="true">↗</span></a>
           <a class="how-link" href="#how">Learn the rules <span aria-hidden="true">↘</span></a>
         </div>
 
@@ -60,9 +63,8 @@
 
       <section class="play route-game" id="play" aria-labelledby="play-title" tabindex="-1">
         <h2 class="route-sr" id="play-title">Today's mission</h2>
-        <noscript><p class="panel">Enable JavaScript to launch a mission.</p></noscript>
-        <p class="panel" id="game-load-status" role="status">Loading the flight deck…</p>
-
+        <noscript><p class="panel">Enable JavaScript to launch today's mission.</p></noscript>
+        <p class="panel" id="game-load-status" role="status">Loading today’s mission…</p>
         <section class="panel practice-picker" id="practice-picker" aria-labelledby="practice-title" hidden>
           <div class="practice-picker__header">
             <h3 id="practice-title" tabindex="-1">Practice flight</h3>
@@ -103,11 +105,26 @@
           <a class="outline practice-picker__daily" href="./#play">Play today's mission</a>
         </section>
 
+        <section class="panel archive-picker" id="archive-picker" aria-labelledby="archive-title" hidden>
+          <div class="archive-header">
+            <div class="practice-picker__header">
+              <h3 id="archive-title" tabindex="-1">Mission Archive</h3>
+              <p>Fly a mission from the past seven days.</p>
+            </div>
+            <a class="outline archive-action" href="./#play">Today's mission <span aria-hidden="true">↗</span></a>
+          </div>
+          <p id="archive-empty" hidden>Earlier missions will appear here after the next daily reset.</p>
+          <ol class="archive-list" id="archive-list" aria-label="Previous missions"></ol>
+        </section>
+
         <div id="game" hidden>
           <div class="route-hud">
             <div class="route-edition">
               <strong id="edition" class="edition">Daily mission</strong>
               <span id="daily-countdown">Next mission in <time id="timer">—</time></span>
+              <button type="button" class="outline archive-action archive-return" id="archive-back" hidden>
+                <span aria-hidden="true">←</span> Mission archive
+              </button>
             </div>
             <ol class="route-rounds" id="rounds" aria-label="Round progress"></ol>
             <div class="route-distance">
@@ -165,13 +182,19 @@
               <div><span>Flight distance</span><strong id="travelled"></strong></div>
             </div>
             <ol class="route-log" id="breakdown" aria-label="Visited destinations"></ol>
-            <div class="game-actions route-share">
+            <div class="game-actions route-share" id="report-share">
               <button type="button" class="outline" id="share">Copy result</button>
               <button type="button" class="outline" id="share-image" hidden>Share image</button>
               <a class="button" id="download-card" hidden>Download PNG</a>
             </div>
             <p class="muted" id="share-status" role="status"></p>
             <textarea id="share-text" rows="4" aria-label="Your shareable flight report" readonly hidden></textarea>
+            <div class="archive-report-actions" id="archive-report-actions" hidden>
+              <button type="button" class="button" id="archive-report-back">
+                <span aria-hidden="true">←</span> Back to archive
+              </button>
+              <a class="outline archive-action" href="./#play">Today's mission <span aria-hidden="true">↗</span></a>
+            </div>
             <div class="practice-report-actions" id="practice-report-actions" hidden>
               <button type="button" class="button" id="practice-retry">Fly again <span aria-hidden="true">↻</span></button>
               <button type="button" class="outline practice-change" id="report-change-theme">
@@ -221,7 +244,7 @@
         </details>
         <details>
           <summary>Can I come back later?</summary>
-          <p>Your locked-in daily answers and stats are saved in this browser when storage is available. You can resume the same daily mission until the next reset.</p>
+          <p>Your locked-in answers and stats are saved in this browser when storage is available. You can resume the same mission until the next reset.</p>
         </details>
       </div>
     </section>
@@ -245,6 +268,8 @@
     <ul class="history" id="history"></ul>
     <p class="muted" id="storage-note"></p>
   </dialog>
+
+
 
   <script>
     document.addEventListener("DOMContentLoaded", () => {
