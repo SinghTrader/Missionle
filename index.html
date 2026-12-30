@@ -13,14 +13,14 @@
   <link rel="stylesheet" href="./mission.css?v=3">
   <link rel="stylesheet" href="./practice.css">
   <link rel="stylesheet" href="./archive.css">
+  <link rel="stylesheet" href="./daily.css">
   <link rel="stylesheet" href="./logo.css">
   <link rel="icon" type="image/png" href="./missionle-logo.png">
   <script defer src="./mission.js?v=3"></script>
-  <script defer src="./game.js?v=8"></script>
+  <script defer src="./game.js?v=9"></script>
 </head>
 <body>
   <a class="skip" href="#play">Skip to the quiz</a>
-
   <header class="top" id="home">
     <div class="wrap bar">
       <a class="brand" href="#home">
@@ -47,7 +47,6 @@
           <a class="how-link" href="./?mode=archive#play">Mission archive <span aria-hidden="true">↗</span></a>
           <a class="how-link" href="#how">Learn the rules <span aria-hidden="true">↘</span></a>
         </div>
-
         <div class="art" aria-hidden="true">
           <div class="art-grid"></div>
           <div class="art-axis"></div>
@@ -113,9 +112,7 @@
               <h3 id="archive-title" tabindex="-1">Mission Archive</h3>
               <p>Fly a mission from the past seven days.</p>
             </div>
-            <a class="outline archive-action" href="./#play">
-              Today's mission <span aria-hidden="true">↗</span>
-            </a>
+            <a class="outline archive-action" href="./#play">Today's mission <span aria-hidden="true">↗</span></a>
           </div>
           <p id="archive-empty" hidden>Earlier missions will appear here after the next daily reset.</p>
           <ol class="archive-list" id="archive-list" aria-label="Previous missions"></ol>
@@ -176,7 +173,7 @@
             <div class="route-feedback">
               <p id="feedback" role="status"></p>
               <button type="button" class="route-text-button" id="use-suggestion" hidden>Use this answer &amp; launch</button>
-              <button type="button" class="route-text-button" id="answer-hint">Need a hint?</button>
+              <button type="button" class="route-text-button" id="answer-hint" hidden>Need a hint?</button>
             </div>
           </article>
 
@@ -199,14 +196,10 @@
               <button type="button" class="button" id="archive-report-back">
                 <span aria-hidden="true">←</span> Back to archive
               </button>
-              <a class="outline archive-action" href="./#play">
-                Today's mission <span aria-hidden="true">↗</span>
-              </a>
+              <a class="outline archive-action" href="./#play">Today's mission <span aria-hidden="true">↗</span></a>
             </div>
             <div class="practice-report-actions" id="practice-report-actions" hidden>
-              <button type="button" class="button" id="practice-retry">
-                Fly again <span aria-hidden="true">↻</span>
-              </button>
+              <button type="button" class="button" id="practice-retry">Fly again <span aria-hidden="true">↻</span></button>
               <button type="button" class="outline practice-change" id="report-change-theme">
                 <span aria-hidden="true">⇄</span> Change theme
               </button>
