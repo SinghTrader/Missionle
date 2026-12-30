@@ -1,131 +1,306 @@
-/* Daily flight deck */
+/* daily.css — vervang de volledige inhoud van dit bestand. */
+
 body.mission-active.mission-daily {
-  background: #10111d;
+  --deck-page: #101520;
+  --deck-panel: #181f2c;
+  --deck-border: #433c60;
+  --deck-text: #f0f3f8;
+  --deck-muted: #b6c0d0;
+  --deck-mint: #a0f4dc;
+  --deck-gutter: clamp(12px, 2.5vw, 36px);
+  background: var(--deck-page);
 }
 
 .mission-daily.mission-active::before,
 .mission-daily.mission-active .mission-sky,
 .mission-daily .mission-brand-sub,
-.mission-daily .star-map__legend {
+.mission-daily .star-map__legend,
+.mission-daily .star-map__heading {
   display: none;
 }
 
+.mission-daily.mission-active .masthead {
+  width: min(1540px, calc(100% - var(--deck-gutter) - var(--deck-gutter)));
+  padding-bottom: 20px;
+}
+
 .mission-daily .mission-toolbar {
-  width: min(840px, 100%);
-  min-height: 60px;
-  margin-bottom: 16px;
-  border-color: #36384c;
+  width: 100%;
+  min-height: 54px;
+  margin-bottom: 8px;
+  border-color: var(--deck-border);
 }
 
 .mission-daily .mission-brand {
-  color: #eeedf5;
+  color: var(--deck-text);
   text-shadow: none;
-  letter-spacing: .07em;
+  letter-spacing: .09em;
 }
 
 .mission-daily .mission-return,
-.mission-daily .mission-stats {
-  border-color: #44465b;
-  background: #1b1d2b;
+.mission-daily .mission-stats,
+.mission-daily .star-map__controls .outline {
+  border-color: var(--deck-border);
+  background: var(--deck-panel);
+  color: var(--deck-text);
   box-shadow: none;
 }
 
+.mission-daily .star-map__controls .outline:hover {
+  border-color: var(--deck-mint);
+  background: #253044;
+}
+
 .mission-daily.mission-active .play.route-game {
-  width: min(840px, 100%);
+  width: 100%;
+}
+
+.mission-daily.mission-active #game:not([hidden]) {
+  display: grid;
+  grid-template-areas:
+    "hud"
+    "chart"
+    "report";
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(480px, calc(100svh - 145px)) auto;
+}
+
+.mission-daily.mission-active #game:has(#summary:not([hidden])) {
+  grid-template-rows: auto clamp(250px, 48svh, 510px) auto;
 }
 
 .mission-daily .route-hud {
-  padding: 10px 0;
-  margin-bottom: 14px;
+  grid-area: hud;
+  padding: 8px 0 12px;
+  margin: 0;
   border: 0;
-  border-bottom: 1px solid #36384c;
   border-radius: 0;
   background: transparent;
+  color: var(--deck-muted);
   box-shadow: none;
 }
 
 .mission-daily .route-edition strong {
-  color: #eeedf5;
+  color: var(--deck-text);
 }
 
 .mission-daily .route-rounds .round {
-  min-width: 24px;
   width: 24px;
   height: 24px;
-  border-color: #494b63;
-  background: #191b2a;
-  color: #d3d4e5;
+  border-color: var(--deck-border);
+  border-radius: 4px;
+  background: #191f2c;
+  color: var(--deck-muted);
 }
 
 .mission-daily .route-rounds .round[aria-current="step"] {
-  border-color: #a0f4dc;
-  color: #a0f4dc;
+  border-color: var(--deck-mint);
+  color: var(--deck-mint);
 }
 
 .mission-daily .route-rounds .round.done {
   border-color: #548a7f;
   background: #203931;
-  color: #a0f4dc;
+  color: var(--deck-mint);
 }
 
-.mission-daily.mission-active .route-game .panel,
 .mission-daily .star-map {
-  border-color: #36384c;
-  border-radius: 5px;
-  background: #1a1b29;
+  grid-area: chart;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--deck-border);
+  border-radius: 8px;
+  background: #0e1028;
   box-shadow: none;
 }
 
-.mission-daily .route-question {
-  margin-bottom: 14px;
+.mission-daily .star-map__view {
+  min-height: 0;
+  height: auto;
+}
+
+.mission-daily .star-map__view::after {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, #a4b4d00a 1px, transparent 1px),
+    linear-gradient(to bottom, #a4b4d00a 1px, transparent 1px);
+  background-size: 64px 64px;
+  pointer-events: none;
+  content: "";
+}
+
+.mission-daily .star-map__controls {
+  top: 14px;
+  right: 14px;
+}
+
+.mission-daily .star-map__caption {
+  min-height: 32px;
+  padding: 6px 12px;
+  border-color: var(--deck-border);
+  background: #141a27;
+  color: var(--deck-muted);
+}
+
+.mission-daily.mission-active .route-game .route-question:not([hidden]) {
+  grid-area: chart;
+  z-index: 2;
+  display: grid;
+  grid-template-rows: auto auto minmax(40px, 1fr) auto minmax(34px, auto);
+  align-self: stretch;
+  min-width: 0;
+  margin: 0;
+  padding: clamp(62px, 10svh, 96px) clamp(16px, 4vw, 56px) 34px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.mission-daily .route-question .question-meta,
+.mission-daily.mission-active .route-question h3 {
+  justify-self: center;
+  box-sizing: border-box;
+  width: min(590px, 100%);
+  max-width: none;
+  padding-inline: clamp(14px, 2.3vw, 24px);
+  border: 1px solid var(--deck-border);
+  background: #181f2cf5;
+}
+
+.mission-daily .route-question .question-meta {
+  grid-row: 1;
+  gap: 12px;
+  justify-content: flex-start;
+  padding-block: 12px 0;
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+  color: var(--deck-muted);
 }
 
 .mission-daily .route-question .topic {
   padding: 0;
   border: 0;
   background: none;
-  color: #a0f4dc;
+  color: var(--deck-mint);
 }
 
 .mission-daily.mission-active .route-question h3 {
-  max-width: 30ch;
-  margin: 10px 0 17px;
-  color: #f5f4fa;
-  font: 650 clamp(1.35rem, 4vw, 2rem)/1.2 system-ui, sans-serif;
+  grid-row: 2;
+  margin: 0;
+  padding-block: 9px 16px;
+  border-top: 0;
+  border-radius: 0 0 6px 6px;
+  color: var(--deck-text);
+  font: 650 clamp(1.25rem, 3.8vw, 2rem)/1.23 system-ui, sans-serif;
   letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+}
+
+.mission-daily .route-answer {
+  grid-row: 4;
+  grid-template-columns: minmax(0, 1fr) auto;
+  justify-self: center;
+  width: min(740px, 100%);
+  padding: 7px;
+  border: 1px solid var(--deck-border);
+  border-radius: 6px;
+  background: #19212ff5;
+  pointer-events: auto;
 }
 
 .mission-daily .route-answer input {
-  border-color: #52566c;
-  background: #121420;
+  border-color: #5b697f;
+  background: #101520;
+  color: var(--deck-text);
   font: 500 1rem/1.35 system-ui, sans-serif;
 }
 
 .mission-daily .route-answer input:focus {
-  border-color: #a0f4dc;
+  border-color: var(--deck-mint);
 }
 
 .mission-daily.mission-active .route-answer .button {
   box-shadow: none;
 }
 
-.mission-daily .star-map__view {
-  height: clamp(210px, 37vh, 360px);
+.mission-daily .route-feedback {
+  grid-row: 5;
+  align-self: center;
+  justify-self: center;
+  width: min(726px, 100%);
+  margin-top: 0;
 }
 
-.mission-daily .star-map__heading,
-.mission-daily .star-map__controls .outline,
-.mission-daily .star-map__caption {
-  border-color: #36384c;
-  background: #161827;
+.mission-daily .route-feedback button {
+  pointer-events: auto;
 }
 
-@media (max-width: 560px) {
+.mission-daily .route-feedback p {
+  padding: 3px 6px;
+  border-radius: 3px;
+  background: #111623ed;
+  color: #e3c9b3;
+}
+
+.mission-daily .route-feedback p:empty {
+  padding: 0;
+  background: transparent;
+}
+
+.mission-daily.mission-active .route-report {
+  grid-area: report;
+  justify-self: center;
+  width: min(840px, 100%);
+  margin-top: 14px;
+  border-color: var(--deck-border);
+  background: var(--deck-panel);
+  box-shadow: none;
+}
+
+@media (max-width: 640px) {
+  .mission-daily.mission-active #game:not([hidden]) {
+    grid-template-rows: auto minmax(465px, calc(100svh - 173px)) auto;
+  }
+
+  .mission-daily.mission-active #game:has(#summary:not([hidden])) {
+    grid-template-rows: auto clamp(230px, 43svh, 385px) auto;
+  }
+
   .mission-daily .route-hud {
     gap: 7px 10px;
   }
 
   .mission-daily .route-rounds {
     justify-content: flex-start;
+  }
+
+  .mission-daily .star-map__controls {
+    top: 8px;
+    right: 8px;
+  }
+
+  .mission-daily.mission-active .route-game .route-question:not([hidden]) {
+    padding: 59px 10px 34px;
+  }
+
+  .mission-daily .route-answer {
+    gap: 6px;
+    padding: 5px;
+  }
+
+  .mission-daily .route-answer .button {
+    padding-inline: 8px;
+    font-size: .73rem;
+  }
+}
+
+@media (max-width: 355px) {
+  .mission-daily .route-answer {
+    grid-template-columns: 1fr;
   }
 }
