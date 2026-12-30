@@ -13,6 +13,7 @@
 
   const dayMs = 86_400_000;
   const launch = Date.UTC(2026, 11, 4) / dayMs;
+  const accessibleLaunch = Date.UTC(2026, 11, 31) / dayMs;
   const rounds = 5;
   const archiveDays = 7;
   const prefix = "missionle-route-v1:";
@@ -84,7 +85,7 @@
     Football: "https://www.fifa.com/en/tournaments/mens/worldcup"
   };
 
-  // Keep the daily pool order stable so old missions keep their original questions and routes.
+  // Keep the original question bank and answer order for earlier missions.
   const pools = {
     Geography: [
       question("Name a sovereign country in South America.", "Brazil|Argentina|Chile|Peru|Colombia|Ecuador|Venezuela|Uruguay|Bolivia|Paraguay|Guyana|Suriname", {
@@ -176,15 +177,21 @@
       label: "Science",
       questions: [
         ["Science", question("Which planet is nicknamed the Red Planet?", "Mars")],
-        ["Science", question("What force pulls falling objects toward Earth?", "Gravity", { Gravity: ["Gravitation", "Gravitational force"] })],
-        ["Science", question("Which gas is more abundant than argon in Earth's dry atmosphere?", "Oxygen|Nitrogen", { Oxygen: ["O2"], Nitrogen: ["N2"] })]
+        ["Science", question("What force pulls falling objects toward Earth?", "Gravity", {
+          Gravity: ["Gravitation", "Gravitational force"]
+        })],
+        ["Science", question("Which gas is more abundant than argon in Earth's dry atmosphere?", "Oxygen|Nitrogen", {
+          Oxygen: ["O2"], Nitrogen: ["N2"]
+        })]
       ]
     },
     sports: {
       label: "Sports",
       questions: [
         ["Sports", question("What sport is played in the NBA?", "Basketball")],
-        ["Sports", question("What surface are Wimbledon matches played on?", "Grass", { Grass: ["Grass court", "Grass courts", "Lawn"] })],
+        ["Sports", question("What surface are Wimbledon matches played on?", "Grass", {
+          Grass: ["Grass court", "Grass courts", "Lawn"]
+        })],
         ["Sports", question("Which country hosted a Summer Olympics from 2012 through 2024?", "France|United Kingdom|Japan|Brazil", {
           "United Kingdom": ["UK", "Great Britain", "Britain"], Brazil: ["Brasil"]
         })]
@@ -198,6 +205,74 @@
         ["Numbers", numerical("Which positive whole number, when squared, is greater than 10 and less than 50?", [4, 5, 6, 7])]
       ]
     }
+  };
+
+  // Use the easier bank from the 31 December 2026 UTC reset.
+  const accessiblePools = {
+    Geography: [
+      pools.Geography[0], pools.Geography[1], pools.Geography[2],
+      question("Name a country in the United Kingdom.", "England|Scotland|Wales|Northern Ireland")
+    ],
+    Space: [
+      pools.Space[0],
+      question("Which planet is closer to the Sun than Earth?", "Venus|Mercury"),
+      question("Which planet is farther from the Sun than Saturn?", "Neptune|Uranus")
+    ],
+    Science: [
+      question("Name a sense from the traditional five.", "Sight|Hearing|Smell|Taste|Touch", {
+        Sight: ["Vision", "Seeing"], Hearing: ["Sound", "Listening"],
+        Smell: ["Olfaction", "Smelling"], Taste: ["Tasting"], Touch: ["Feeling"]
+      }),
+      question("Which chemical element is found in water?", "Oxygen|Hydrogen", {
+        Oxygen: ["O"], Hydrogen: ["H"]
+      }),
+      question("Name a basic state of matter.", "Solid|Liquid|Gas|Plasma")
+    ],
+    Film: [
+      question("Name a film in the original Star Wars trilogy.", "A New Hope|The Empire Strikes Back|Return of the Jedi", {
+        "A New Hope": ["Star Wars", "Episode IV", "Episode 4", "Star Wars Episode IV A New Hope"],
+        "The Empire Strikes Back": ["Empire Strikes Back", "Episode V", "Episode 5", "Star Wars Episode V The Empire Strikes Back"],
+        "Return of the Jedi": ["Episode VI", "Episode 6", "Star Wars Episode VI Return of the Jedi"]
+      }),
+      question("Name one of the four Shrek films released in cinemas from 2001 to 2010.", "Shrek|Shrek 2|Shrek the Third|Shrek Forever After", {
+        "Shrek the Third": ["Shrek 3"],
+        "Shrek Forever After": ["Shrek 4", "The Final Chapter", "Shrek The Final Chapter"]
+      }),
+      question("Name one of the first three Toy Story films.", "Toy Story|Toy Story 2|Toy Story 3", {
+        "Toy Story": ["Toy Story 1", "Toy Story One"],
+        "Toy Story 2": ["Toy Story Two"],
+        "Toy Story 3": ["Toy Story Three"]
+      })
+    ],
+    Sports: [
+      question("Name a Grand Slam tennis tournament.", "Wimbledon|US Open|Australian Open|French Open", {
+        "French Open": ["Roland Garros"], "US Open": ["United States Open"]
+      }),
+      question("Name a colour of the Olympic rings.", "Blue|Black|Red|Yellow|Green"),
+      question("Name a stroke from a swimming medley.", "Freestyle|Breaststroke|Backstroke|Butterfly", {
+        Freestyle: ["Front crawl", "Crawl"], Butterfly: ["Fly"]
+      })
+    ],
+    Words: [
+      question("Type one of the five standard vowel letters in English.", "A|E|I|O|U"),
+      question("Type a letter between M and S in the English alphabet.", "N|O|P|Q|R"),
+      question("Type a letter that appears before F in the English alphabet.", "A|B|C|D|E")
+    ],
+    Calendar: [
+      pools.Calendar[0], pools.Calendar[1],
+      question("Name a day of the weekend.", "Saturday|Sunday")
+    ],
+    Numbers: [
+      numerical("Type a multiple of 5 between 10 and 35, inclusive.", [10, 15, 20, 25, 30, 35]),
+      numerical("Type an even number between 2 and 12, inclusive.", [2, 4, 6, 8, 10, 12]),
+      numerical("What total can you roll with two standard dice?", [7, 6, 8, 5, 9, 4, 10, 3, 11, 2, 12])
+    ],
+    Games: [pools.Games[0], pools.Games[1], pools.Games[2]],
+    Colours: [
+      question("Name a colour on a standard three-light traffic signal.", "Red|Green|Yellow", { Yellow: ["Amber", "Orange"] }),
+      pools.Technology[2],
+      question("Name a primary colour in the traditional painters’ colour wheel.", "Red|Blue|Yellow")
+    ]
   };
 
   function normalize(value) {
@@ -222,8 +297,8 @@
       : input.slice(first) === candidate.slice(first + 1);
   }
 
-  function findCorrection(input, lookups) {
-    if (!/^[a-z]{5,}$/.test(input)) return null;
+  function findCorrection(input, lookups, minLength) {
+    if (!/^[a-z]+$/.test(input) || input.length < minLength) return null;
     let match = null;
 
     for (const [candidate, answer] of lookups) {
@@ -242,14 +317,16 @@
   }
 
   function makeDaily(value) {
-    const cycle = Math.max(0, value - launch);
-    const topics = Object.keys(pools);
+    const recent = value >= accessibleLaunch;
+    const bank = recent ? accessiblePools : pools;
+    const cycle = Math.max(0, value - (recent ? accessibleLaunch : launch));
+    const topics = Object.keys(bank);
+    const bucket = Math.floor(cycle / 2);
+    const start = (bucket * 3 + cycle % 2 * rounds) % topics.length;
 
     return Array.from({ length: rounds }, (_, index) => {
-      const bucket = Math.floor(cycle / 2);
-      const start = (bucket * 3 + cycle % 2 * rounds) % topics.length;
       const topic = topics[(start + index) % topics.length];
-      const variants = pools[topic];
+      const variants = bank[topic];
       const selected = variants[(bucket + topics.indexOf(topic)) % variants.length];
       return buildRound(selected, topic, value, sources[topic]);
     });
@@ -357,22 +434,17 @@
 
   function tick() {
     const today = currentDay();
-
     if (mode === "archive" && !$("archive-picker").hidden && archiveListDay !== today) {
       renderArchive();
     }
-
     if (mode !== "daily") return;
     if (day !== today) startDay(today);
 
     const seconds = Math.max(0, Math.ceil(((today + 1) * dayMs - Date.now()) / 1000));
     const timer = $("timer");
-
-    if (timer) {
-      timer.dateTime = "PT" + seconds + "S";
-      timer.textContent = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
-        .map(value => String(value).padStart(2, "0")).join(":");
-    }
+    timer.dateTime = "PT" + seconds + "S";
+    timer.textContent = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
+      .map(value => String(value).padStart(2, "0")).join(":");
   }
 
   function startDay(value, focus = false) {
@@ -466,7 +538,6 @@
 
       const progress = node("div", undefined, "archive-entry__status");
       progress.append(node("strong", status));
-
       if (completed) {
         progress.append(node("span", format(routeFrom(saved).at(-1).distance) + " from Home Base"));
       } else if (saved.length) {
@@ -480,7 +551,6 @@
       button.addEventListener("click", () => {
         if (mode !== "archive") return;
         const age = currentDay() - value;
-
         if (age < 1 || age > archiveDays || value < launch) {
           showArchive();
           return;
@@ -517,11 +587,17 @@
     const next = url.hash === "#play" && (requested === "practice" || requested === "archive")
       ? requested
       : "daily";
-    if (next === mode) return;
 
+    document.body.classList.toggle("mission-daily", next === "daily");
+    const chart = mapView.closest?.(".star-map");
+    if (chart && next === "daily") chart.before($("question-panel"));
+    else if (chart) chart.after($("question-panel"));
+
+    if (next === mode) return;
     mode = next;
     const practice = mode === "practice";
     const archive = mode === "archive";
+
     setHidden($("daily-countdown") || $("timer")?.parentElement, mode !== "daily");
     setText($("play-title"), practice ? "Practice flight" : archive ? "Mission Archive" : "Today's mission");
     setHidden($("change-practice-theme"), !practice);
@@ -529,7 +605,8 @@
     setHidden($("practice-retry"), !practice);
     setHidden($("archive-back"), !archive);
     setHidden($("archive-report-actions"), !archive);
-    setHidden($("report-share") || $("share")?.closest?.(".route-share") || $("share"), archive);
+    const shares = $("report-share") || $("share")?.closest?.(".route-share");
+    setHidden(shares || $("share"), archive);
     setText($("report-status"), practice ? "Practice complete" : archive ? "Archive mission complete" : "Mission complete");
     setHidden($("archive-picker"), true);
     setHidden($("practice-picker"), true);
@@ -644,7 +721,6 @@
 
     const intro = document.querySelector(".intro");
     const menu = intro?.querySelector(".how-link");
-
     if (menu) {
       for (const [name, label] of [["practice", "Practice flight ↗"], ["archive", "Mission archive ↗"]]) {
         const href = "./?mode=" + name + "#play";
@@ -727,7 +803,7 @@
     $("answer").removeAttribute("aria-invalid");
     $("answer").disabled = false;
     $("submit").disabled = false;
-    setHidden($("answer-hint"), false);
+    setHidden($("answer-hint"), mode !== "practice");
     if (focus) $("question-title").focus({ preventScroll: true });
   }
 
@@ -741,7 +817,7 @@
   }
 
   $("answer-hint")?.addEventListener("click", () => {
-    if (game.hidden || pending || flight || trail.length >= mission.length) return;
+    if (mode !== "practice" || game.hidden || pending || flight || trail.length >= mission.length) return;
     clearCorrection();
 
     const answer = mission[trail.length].answers[0].label;
@@ -789,7 +865,9 @@
 
   $("use-suggestion")?.addEventListener("click", () => {
     tick();
-    if (!game.hidden && correction && !pending && !flight) return launchAnswer(correction);
+    if (mode === "practice" && !game.hidden && correction && !pending && !flight) {
+      return launchAnswer(correction);
+    }
   });
 
   $("answer-form").addEventListener("submit", event => {
@@ -803,12 +881,14 @@
     const input = /^\d+$/.test(round.answers[0].id) && !/^[a-z]+$/i.test(raw)
       ? raw.normalize("NFKC")
       : normalize(raw);
-    const answer = round.lookups.get(input);
-    if (answer) return launchAnswer(answer);
+    const exact = round.lookups.get(input);
+    if (exact) return launchAnswer(exact);
+
+    const similar = findCorrection(input, round.lookups, mode === "practice" ? 5 : 4);
+    if (similar && mode !== "practice") return launchAnswer(similar, raw);
 
     $("answer").setAttribute("aria-invalid", "true");
-    correction = findCorrection(input, round.lookups);
-
+    correction = similar;
     if (correction) {
       setText($("feedback"), "Did you mean “" + correction.label + "”?");
       setHidden($("use-suggestion"), false);
@@ -817,7 +897,7 @@
     }
   });
 
-  async function launchAnswer(answer) {
+  async function launchAnswer(answer, originalSpelling = "") {
     clearCorrection();
     $("answer").removeAttribute("aria-invalid");
     pending = true;
@@ -851,8 +931,10 @@
 
     trail = updated;
     const target = next.at(-1);
-    setText($("feedback"), "Launching toward " + target.label + "…");
-    flight = { from: path.at(-1), target, next, start: performance.now(), progress: 0 };
+    const correctionNote = originalSpelling ? "Accepted as “" + target.label + "”. " : "";
+    if (originalSpelling) $("answer").value = answer.label;
+    setText($("feedback"), correctionNote + "Launching toward " + target.label + "…");
+    flight = { from: path.at(-1), target, next, correctionNote, start: performance.now(), progress: 0 };
 
     if (reducedMotion.matches || !mapWidth) {
       land();
@@ -866,10 +948,10 @@
   function land() {
     if (!flight) return;
     path = flight.next;
-    const target = flight.target;
+    const { target, correctionNote } = flight;
     flight = null;
     focusPoint = path.length - 1;
-    setText($("feedback"), "Reached " + target.label + " after a " + format(target.jump) + " jump.");
+    setText($("feedback"), correctionNote + "Reached " + target.label + " after a " + format(target.jump) + " jump.");
     render(true);
     fitMap();
     if ($("stats")?.open) renderStats();
@@ -931,6 +1013,17 @@
     bg.fillStyle = "#0e1028";
     bg.fillRect(0, 0, width, height);
 
+    if (mode === "daily") {
+      const count = Math.min(115, Math.round(width * height / 350));
+      for (let i = 0; i < count; i++) {
+        const x = Math.floor(rand() * width);
+        const y = Math.floor(rand() * height);
+        bg.fillStyle = i % 9 === 0 ? "#a3a6c2" : "#505571";
+        bg.fillRect(x, y, 1, 1);
+      }
+      return;
+    }
+
     const hazes = [[.2, .28, 72, "112,51,178"], [.75, .48, 73, "93,54,151"], [.49, .81, 57, "23,104,121"]];
     for (const [x, y, radius, rgb] of hazes) {
       const area = radius * width / 440;
@@ -975,6 +1068,7 @@
       ctx.globalAlpha = .32 + (1 - distance) * .54;
       ctx.fillRect(Math.round(px), Math.round(py), 1, 1);
     }
+
     ctx.restore();
   }
 
