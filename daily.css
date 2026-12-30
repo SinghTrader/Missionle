@@ -1,0 +1,131 @@
+/* Daily flight deck */
+body.mission-active.mission-daily {
+  background: #10111d;
+}
+
+.mission-daily.mission-active::before,
+.mission-daily.mission-active .mission-sky,
+.mission-daily .mission-brand-sub,
+.mission-daily .star-map__legend {
+  display: none;
+}
+
+.mission-daily .mission-toolbar {
+  width: min(840px, 100%);
+  min-height: 60px;
+  margin-bottom: 16px;
+  border-color: #36384c;
+}
+
+.mission-daily .mission-brand {
+  color: #eeedf5;
+  text-shadow: none;
+  letter-spacing: .07em;
+}
+
+.mission-daily .mission-return,
+.mission-daily .mission-stats {
+  border-color: #44465b;
+  background: #1b1d2b;
+  box-shadow: none;
+}
+
+.mission-daily.mission-active .play.route-game {
+  width: min(840px, 100%);
+}
+
+.mission-daily .route-hud {
+  padding: 10px 0;
+  margin-bottom: 14px;
+  border: 0;
+  border-bottom: 1px solid #36384c;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.mission-daily .route-edition strong {
+  color: #eeedf5;
+}
+
+.mission-daily .route-rounds .round {
+  min-width: 24px;
+  width: 24px;
+  height: 24px;
+  border-color: #494b63;
+  background: #191b2a;
+  color: #d3d4e5;
+}
+
+.mission-daily .route-rounds .round[aria-current="step"] {
+  border-color: #a0f4dc;
+  color: #a0f4dc;
+}
+
+.mission-daily .route-rounds .round.done {
+  border-color: #548a7f;
+  background: #203931;
+  color: #a0f4dc;
+}
+
+.mission-daily.mission-active .route-game .panel,
+.mission-daily .star-map {
+  border-color: #36384c;
+  border-radius: 5px;
+  background: #1a1b29;
+  box-shadow: none;
+}
+
+.mission-daily .route-question {
+  margin-bottom: 14px;
+}
+
+.mission-daily .route-question .topic {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #a0f4dc;
+}
+
+.mission-daily.mission-active .route-question h3 {
+  max-width: 30ch;
+  margin: 10px 0 17px;
+  color: #f5f4fa;
+  font: 650 clamp(1.35rem, 4vw, 2rem)/1.2 system-ui, sans-serif;
+  letter-spacing: -.025em;
+}
+
+.mission-daily .route-answer input {
+  border-color: #52566c;
+  background: #121420;
+  font: 500 1rem/1.35 system-ui, sans-serif;
+}
+
+.mission-daily .route-answer input:focus {
+  border-color: #a0f4dc;
+}
+
+.mission-daily.mission-active .route-answer .button {
+  box-shadow: none;
+}
+
+.mission-daily .star-map__view {
+  height: clamp(210px, 37vh, 360px);
+}
+
+.mission-daily .star-map__heading,
+.mission-daily .star-map__controls .outline,
+.mission-daily .star-map__caption {
+  border-color: #36384c;
+  background: #161827;
+}
+
+@media (max-width: 560px) {
+  .mission-daily .route-hud {
+    gap: 7px 10px;
+  }
+
+  .mission-daily .route-rounds {
+    justify-content: flex-start;
+  }
+}
