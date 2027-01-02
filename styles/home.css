@@ -7,7 +7,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  min-height: 100dvh;
+  min-height: var(--visible);
   padding: clamp(66px, 8.4dvh, 110px) 16px calc(clamp(16px, 3.4dvh, 34px) + env(safe-area-inset-bottom));
   text-align: center;
 }
@@ -51,9 +51,9 @@
 }
 
 .home__tag { margin-top: clamp(14px, 2.4dvh, 26px); font-size: clamp(1.5rem, 5.4vw, 2.3rem); line-height: 1; }
-.home__rules { margin-top: 8px; color: var(--soft); font-size: clamp(1rem, 4.1vw, 1.25rem); line-height: 1.15; }
+.home__rules { margin-top: 8px; font-size: clamp(1rem, 4.1vw, 1.25rem); line-height: 1.15; }
 .home__rules span { display: inline-block; }
-.home__tag, .home__rules, .home__help { text-shadow: 0 2px 0 #1a1348, 0 0 6px #1a1348, 0 0 14px #1a1348; }
+.home__tag, .home__rules, .home__help, .home__deck { text-shadow: var(--outline); }
 
 .home__help {
   display: inline-flex;
@@ -66,8 +66,9 @@
   font-size: 1.2rem;
 }
 
-.home__help:hover { color: #fff; }
-.home__deck { gap: 4px; text-shadow: 0 2px 0 #090a1f; }
+@media (hover: hover) { .home__help:hover { color: #fff; } }
+.home__help .icon { filter: drop-shadow(2px 0 #0d0c26) drop-shadow(-2px 0 #0d0c26) drop-shadow(0 2px #0d0c26); }
+.home__deck { gap: 4px; }
 .home__mission, .home__done { margin-top: 6px; color: var(--amber); font-size: 1.3rem; line-height: 1.15; }
 .home__done b { font-size: 1.2em; }
 .home__done .next { margin-top: 0; font-size: 1.1rem; }
@@ -87,7 +88,7 @@
   text-decoration: none;
 }
 
-.chips a:hover { border-color: var(--mint); color: var(--mint); }
+@media (hover: hover) { .chips a:hover { border-color: var(--mint); color: var(--mint); } }
 .chips .icon { color: var(--mint); }
 
 @media (max-width: 480px) {
@@ -95,23 +96,50 @@
   .home__rules span { display: block; }
 }
 
-@media (max-width: 400px) {
-  .chips { gap: 6px; }
-  .chips a { padding-inline: 9px; font-size: 1.08rem; gap: 6px; }
+/* Three in a row, whatever the width of the phone. */
+@media (max-width: 480px) {
+  .home__deck { width: 100%; }
+  .launch--big { min-height: 66px; }
+  .chips { display: grid; grid-template-columns: repeat(3, 1fr); width: min(100%, 370px); }
+  .chips a { flex-direction: column; justify-content: center; gap: 4px; min-height: 54px; padding: 7px 2px 8px; font-size: 1.05rem; line-height: 1; }
+}
+
+/* A low window: the title fits between the corner buttons. */
+@media (max-height: 740px) and (min-width: 701px) {
+  .home { padding-top: 22px; }
+  .title { font-size: clamp(4.6rem, 16dvh, 8rem); }
 }
 
 @media (max-height: 560px) {
   .home { padding-top: 16px; }
   .title { font-size: clamp(3.6rem, 24dvh, 6rem); }
   .launch--big { min-height: 54px; font-size: 1.7rem; }
-  .home__rules { display: none; }
-  .home__help { min-height: 34px; margin-top: 8px; background: var(--panel); }
+  .home__rules, .home:has(.home__done) .home__tag { display: none; }
+  .home__help { min-height: 36px; margin-top: 6px; }
 }
 
 /* Low and narrow: the title does not fit between the corner buttons. */
 @media (max-height: 560px) and (max-width: 620px) {
   .home { padding-top: 66px; }
   .title { font-size: clamp(3.6rem, 15dvh, 6rem); }
+}
+
+/* The smallest phones only have room for the title, the rocket and the buttons. */
+@media (max-height: 500px) and (orientation: portrait) {
+  .home__tag, .home__mission { display: none; }
+  .home__help { margin-top: 10px; }
+  .launch--big { min-height: 50px; }
+}
+
+/* A phone on its side: title, rocket and buttons next to each other. */
+@media (max-height: 460px) and (orientation: landscape) {
+  .home { flex-direction: row; align-items: center; gap: 110px; padding: 56px max(20px, env(safe-area-inset-right)) 12px max(20px, env(safe-area-inset-left)); }
+  .home__head, .home__deck { flex: 1 1 0; min-width: 0; }
+  .title { font-size: clamp(2.5rem, 8vw, 4.2rem); }
+  .home__tag { font-size: 1.3rem; text-wrap: balance; }
+  .launch--big { padding-inline: 20px; font-size: 1.5rem; white-space: normal; }
+  .chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; }
+  .chips a { flex-direction: column; justify-content: center; gap: 4px; padding: 6px 0 7px; font-size: .95rem; line-height: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
