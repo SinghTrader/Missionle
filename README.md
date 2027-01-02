@@ -16,6 +16,15 @@ npm run lint
 npm run build    # static site in out/
 ```
 
+## Database
+
+`lib/browser/supabase.ts` connects to Supabase straight from the browser. Copy `.env.example` to
+`.env.local` and fill in the project URL and the publishable key. For the live site, set the same two names
+under **Settings → Secrets and variables → Actions → Variables**.
+
+The publishable key is visible to every visitor. Turn on row level security for every table, and never use a
+secret key in this project. No page uses the database yet: progress is still saved in the browser.
+
 ## Where things live
 
 | Path | What it does |
@@ -25,7 +34,7 @@ npm run build    # static site in out/
 | `components/deck/` | The screens around a mission: daily, practice picker, archive list |
 | `lib/missions/` | The game rules, without any browser code. Questions are in `question-bank.ts` |
 | `lib/map/` | Canvas drawing for the star map |
-| `lib/browser/` | Saved progress and the clock |
+| `lib/browser/` | Saved progress, the clock and the database client |
 | `styles/` | Plain CSS, one file per part of the site |
 
 ## Changing questions
