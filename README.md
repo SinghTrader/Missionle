@@ -1,59 +1,100 @@
 # Missionle
 
-A free daily space quiz: five questions, five jumps. How far from Home Base can you land?
+A free daily word game in space. You get seven questions, like “Name a type of pasta”, and 25 seconds for each.
+Any right answer launches your rocket, but the rarer your answer, the further it flies.
 Live at [missionle.app](https://www.missionle.app).
 
-Built with Next.js, React, TypeScript and [Motion](https://motion.dev), and exported as a static site. There is no server and no
-account: progress lives in the player's browser.
+Built with Next.js, React, TypeScript and [Motion](https://motion.dev), and exported as a static site. All art is
+drawn by code on a canvas and all sounds are made by code, so there is almost nothing to download.
 
 ## Development
 
 ```sh
 npm install
-npm run dev      # http://localhost:3000
-npm test         # mission and answer rules
+npm run dev        # http://localhost:3000
+npm test           # questions, schedule and scoring
 npm run lint
-npm run build    # static site in out/
+npm run typecheck
+npm run build      # static site in out/
 ```
 
-## Database
+The game works without a database. To see how other players did, copy `.env.example` to `.env.local` and fill in
+the two Supabase values.
 
-`lib/browser/supabase.ts` connects to Supabase straight from the browser. Copy `.env.example` to
-`.env.local` and fill in the project URL and the publishable key. For the live site, set the same two names
-under **Settings → Secrets and variables → Actions → Variables**.
+## The game
 
-The publishable key is visible to every visitor. Turn on row level security for every table, and never use a
-secret key in this project. No page uses the database yet: progress is still saved in the browser.
+| Points | Name | Meaning |
+| --- | --- | --- |
+| 10 | Space Junk | what almost everybody says |
+| 15 | Satellite | the joke answer, one or two for each question |
+| 30 | Moon | well known |
+| 60 | Comet | you have to think for a moment |
+| 85 | Black Hole | hardly anybody gets here |
+| 100 | Supernova | the one best answer |
+
+One point is ten light-years. The ways to play:
+
+- **Today**: the same seven questions for everybody, one from each theme. A new mission starts at midnight UTC.
+- **Archive**: every earlier mission. These do not count for the streak.
+- **Themes** and **Unlimited**: new questions every time. They never use a question from the daily missions of
+  this week.
+
+## Questions
+
+They are in `lib/questions/`, one file for each theme, in plain text:
+
+```
+? Name a type of pasta
+10 spaghetti, macaroni
+60 orzo = risoni
+100 su filindeu
+```
+
+The number is the score. Names after `=` are other ways to write the same answer. Capitals, accents, spaces, plurals
+and small typing mistakes are handled by `lib/game/answers.ts`.
+
+**Adding questions after the release.** The date decides which questions come up, so add new ones like this, or
+missions that people have already played will change:
+
+1. Put the new questions at the **end** of their theme.
+2. Add a season to `SEASONS` in `lib/game/schedule.ts` with a day in the future and the new number of questions in
+   every theme.
+
+`npm test` fails when an old mission changes, when a question has no 100-point answer, or when an answer is in the
+list twice. Adding an answer to an existing question is always safe.
 
 ## Where things live
 
 | Path | What it does |
 | --- | --- |
-| `app/` | One folder per page: home, `play`, `practice`, `archive`, `privacy` |
-| `components/flight/` | A running mission: question, map, report. `use-flight.ts` holds its state |
-| `components/deck/` | The screens around a mission: daily, practice picker, archive list |
-| `components/motion/` | Shared animated parts: turning planets, numbers that count up |
-| `app/template.tsx` | The jump between pages |
-| `lib/missions/` | The game rules, without any browser code. Questions are in `question-bank.ts` |
-| `lib/map/` | Canvas drawing: the star map, the flight, the planets and the front page route |
-| `lib/motion.ts` | The timing every animation shares |
-| `lib/browser/` | Saved progress, the clock and the database client |
-| `styles/` | Plain CSS, one file per part of the site |
+| `app/` | One folder for each page |
+| `components/shell.tsx` | What surrounds every page: the sky, the menu and the running mission |
+| `components/game/` | A running mission, from the first question to the results |
+| `components/pages/` | Home, archive, themes and unlimited |
+| `lib/game/` | The rules, without any browser code |
+| `lib/questions/` | All questions and answers |
+| `lib/world/` | The sky: rocket, planets, launch pad and camera, drawn on a canvas |
+| `lib/browser/` | The running game, saved progress, settings, sound and the database |
+| `styles/` | Plain CSS |
+| `supabase/migrations/` | The database |
 
-## Animation
+Players who ask their device for less motion, or who turn on “Calm flight”, get no shaking and no long camera moves.
+Check new animations with that setting on.
 
-A jump is the heart of the game. `star-chart.ts` flies the ship and reports back to React, which hides the
-question, moves the distance along and calls out the landing. Players who ask their device for less motion get
-the same information without the movement, so check new animations with that setting on.
+## Database
 
-## Changing questions
+Supabase only stores what is needed to compare players on a daily mission: a random number for each browser, the
+score, and how often each answer was given. The browser cannot read or write the tables. It can only call the function
+`log_flight`, which checks everything and returns totals. To use another Supabase project, run the file in
+`supabase/migrations/` there.
 
-The date decides which questions come up, and saved flights only store answer ids. Adding, removing or
-reordering questions or answers therefore changes missions people have already played.
-`tests/missions.test.ts` fails when that happens. To add new questions safely, create a new bank with a
-future start date, the way `currentBank` took over from `launchBank`.
+The publishable key is visible to every visitor. Never use a secret key in this project.
 
 ## Deployment
 
-Pushing to `main` runs `.github/workflows/deploy.yml`, which tests, builds and publishes `out/` to GitHub
-Pages. This needs **Settings → Pages → Source** set to **GitHub Actions**.
+Pushing to `main` runs `.github/workflows/deploy.yml`, which tests, builds and publishes the site to GitHub Pages.
+Two settings on GitHub are needed once:
+
+- **Settings → Pages → Source**: GitHub Actions.
+- **Settings → Secrets and variables → Actions → Variables**: `NEXT_PUBLIC_SUPABASE_URL` and
+  `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
