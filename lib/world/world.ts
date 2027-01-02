@@ -22,7 +22,7 @@ interface Climb {
 }
 
 /** Where the camera looks: a height in the world, and how far down the screen that height should be. */
-const PAD = { height: 0, anchor: 0.64 };
+const PAD_ANCHOR = 0.64;
 const CRUISE_ANCHOR = 0.6;
 /** How far down the screen the answer flies. The answer itself is an element placed by the page. */
 export const ANSWER_ANCHOR = 0.5;
@@ -48,7 +48,8 @@ class World {
   private particles = new Particles();
 
   private mode: Mode = "pad";
-  private place = { ...PAD };
+  private place = { height: 0, anchor: PAD_ANCHOR };
+  private ground = Infinity;
   private visible = 0;
   private speed = 0;
   private shake = 0;
@@ -61,7 +62,8 @@ class World {
   private ladder: Ladder | null = null;
   private answerWidth = 200;
   private trophy: { tier: Tier; born: number } | null = null;
-  private booster = { rise: 0, shown: true };
+  /** The booster stands on the pad until a launch takes it along. */
+  private booster = { rise: 0, shown: true, flying: false };
   private pilot = { x: 0, y: 0, vx: 0, vy: 0, spin: 0, side: 1 };
   private bubble = { text: "", until: 0 };
 
@@ -151,6 +153,13 @@ class World {
   private camera = () => this.place.height + this.place.anchor * this.visible - this.size.height / 2;
   private padTop = () => sprites().booster.height * this.size.grain;
 
+  /** Keeps the rocket above this point of the screen while it is on the pad. */
+  setGround(y: number) {
+    this.ground = y;
+  }
+
+  private padAnchor = () => (this.visible ? Math.min(PAD_ANCHOR, (this.ground - 10) / this.visible) : PAD_ANCHOR);
+
   /* Moves. Each one resolves when it is over, and straight away when a newer move takes its place. */
 
   private run(seconds: number, update: (t: number) => void): Promise<boolean> {
@@ -200,6 +209,8 @@ class World {
     }
 
     this.mode = "launch";
+    this.booster.flying = true;
+    const pad = { ...this.place };
     const warmUp = await this.run(0.95, t => {
       this.engine = t * 1.15;
       this.shake = t * 1.5;
@@ -208,7 +219,7 @@ class World {
     onLiftoff();
     let free = false;
     const flown = await this.run(2.45, t => {
-      this.glide(PAD, ORBIT, CRUISE_ANCHOR, easeInOut(clamp(t * 1.02)));
+      this.glide(pad, ORBIT, CRUISE_ANCHOR, easeInOut(clamp(t * 1.02)));
       this.shake = 2.2 * (1 - t) ** 2;
       const drop = Math.max(0, t - 0.66);
       this.booster.rise = 150 * smoothstep(0, 0.42, t) - drop * drop * 9000;
@@ -221,7 +232,7 @@ class World {
         this.particles.burst(x, this.heightOn(y + 40), 46, 240, SMOKE);
       }
     });
-    this.booster.shown = false;
+    if (flown) this.booster.shown = false;
     this.engine = this.shake = 0;
     return flown;
   }
@@ -315,16 +326,16 @@ class World {
     this.trophy = null;
     this.ladder = null;
     const land = () => {
-      this.settle("pad", PAD.height, PAD.anchor);
+      this.settle("pad", 0, this.padAnchor());
       this.landPilot();
     };
     if (this.calm) return this.cut(land);
     this.mode = "return";
-    this.booster = { rise: 0, shown: true };
+    this.booster = { rise: 0, shown: true, flying: false };
     const from = { ...this.place };
     const seconds = clamp(1.3 + from.height / 2600, 1.3, 5);
     const arrived = await this.run(seconds, t => {
-      this.glide(from, PAD.height, PAD.anchor, easeInOut(t));
+      this.glide(from, 0, this.padAnchor(), easeInOut(t));
       this.here = Math.max(0, lyAt(this.place.height));
       this.pilot.x = lerp(this.pilot.x, 0, smoothstep(0.4, 1, t));
     });
@@ -338,7 +349,7 @@ class World {
     if (this.mode === "away") return Promise.resolve(true);
     this.trophy = null;
     this.ladder = null;
-    this.booster.shown = this.place.height < 400;
+    this.booster = { rise: 0, shown: this.place.height < 400, flying: false };
     if (this.calm) return this.cut(() => this.settle("away", spot, 0.5));
     this.mode = "away";
     const from = { ...this.place };
@@ -361,7 +372,7 @@ class World {
   private settle(mode: Mode, height: number, anchor: number) {
     this.mode = mode;
     this.place = { height, anchor };
-    this.booster = { rise: 0, shown: mode === "pad" };
+    this.booster = { rise: 0, shown: mode === "pad", flying: false };
     this.engine = this.shake = 0;
     this.particles.clear();
   }
@@ -371,8 +382,7 @@ class World {
   }
 
   /** Screen position of the foot of the booster: with the camera while it flies, otherwise on the pad. */
-  private boosterFoot = () =>
-    this.toScreen(this.mode === "launch" || this.mode === "cruise" ? this.place.height : 0) - this.booster.rise;
+  private boosterFoot = () => this.toScreen(this.booster.flying ? this.place.height : 0) - this.booster.rise;
   private padPilot = () => this.boosterFoot() - this.padTop() - (sprites().pilot.height / 2 - 1) * this.size.grain;
   private heightOn = (y: number) => this.toScreen(0) - y;
 
@@ -392,6 +402,7 @@ class World {
     this.visible = Math.abs(this.size.visible - this.visible) < 1
       ? this.size.visible
       : lerp(this.visible, this.size.visible, clamp(seconds * 12));
+    if (this.mode === "pad") this.place.anchor = this.padAnchor();
     const before = this.camera();
     const { job } = this;
     if (job && !job.run(seconds) && this.job === job) this.job = null;
@@ -401,8 +412,10 @@ class World {
     const playing = this.mode === "cruise" || this.mode === "climb" || this.mode === "reveal";
     const flying = this.mode === "climb" || this.mode === "return";
     const ease = clamp(seconds * 5);
-    this.ruler = lerp(this.ruler, playing ? 1 : 0, ease);
-    this.words = lerp(this.words, flying ? 1 : this.mode === "reveal" ? 0.16 : this.mode === "cruise" ? 0.15 : 0, ease);
+    // On a phone the answer bar needs the full width.
+    const ruled = playing && !(this.mode === "cruise" && this.size.width < 700);
+    this.ruler = lerp(this.ruler, ruled ? 1 : 0, ease);
+    this.words = lerp(this.words, flying ? 1 : 0, ease);
     this.shake = Math.max(0, this.shake - seconds * 3);
     this.flash = Math.max(0, this.flash - seconds * 1.4);
     this.pilot.spin = Math.max(0, this.pilot.spin - seconds * 1.3);
@@ -421,8 +434,10 @@ class World {
       return;
     }
     const wide = Math.min(size.width * 0.34, 330);
+    // On a phone the answer bar is where the pilot would be, and the keyboard is not far below that.
+    const deep = size.width < 700 ? Math.max(visible * 0.82, Math.min(345, visible - 34)) : visible * 0.66;
     const goals: Record<Exclude<Mode, "pad" | "launch">, [x: number, y: number]> = {
-      cruise: [Math.sin(time * 0.46) * wide, visible * 0.66 + Math.sin(time * 1.1) * 14],
+      cruise: [Math.sin(time * 0.46) * wide, deep + Math.sin(time * 1.1) * 14],
       climb: [
         pilot.side * Math.min(this.answerWidth / 2 + 46, size.width / 2 - 34) + Math.sin(time * 2.6) * 7,
         visible * this.place.anchor - 12 + Math.sin(time * 3.3) * 9,
@@ -518,8 +533,9 @@ class World {
     }
 
     page.ctx.clearRect(0, 0, page.width, page.height);
-    if (this.words > 0.01) ink.drawFacts(page, this.words);
-    if (this.ladder) ink.drawLadder(page, this.ladder, this.mode === "climb" ? 1 : 0.22, this.time);
+    const climbing = this.mode === "climb";
+    if (this.words > 0.01) ink.drawFacts(page, this.words, climbing ? this.visible * this.place.anchor : null, this.ladder);
+    if (this.ladder) ink.drawLadder(page, this.ladder, climbing ? 1 : 0.22, climbing, this.time);
     if (this.ruler > 0.01) ink.drawRuler(page, this.ruler, this.here);
     if (this.time < this.bubble.until) {
       ink.drawBubble(page, this.bubble.text, this.size.width / 2 + this.pilot.x, this.pilot.y - 17 * scale, clamp((this.bubble.until - this.time) * 5));

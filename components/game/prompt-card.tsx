@@ -4,9 +4,9 @@ import { AnimatePresence, motion } from "motion/react";
 import { type Prompt, THEMES } from "@/lib/game/types";
 import { Icon } from "../ui/icon";
 
-interface PromptCardProps { prompt: Prompt; count: number }
+interface PromptCardProps { prompt: Prompt; count: number; onTap: () => void }
 
-export function PromptCard({ prompt, count }: PromptCardProps) {
+export function PromptCard({ prompt, count, onTap }: PromptCardProps) {
   return (
     <motion.section
       className="prompt"
@@ -15,7 +15,8 @@ export function PromptCard({ prompt, count }: PromptCardProps) {
       exit={{ opacity: 0, y: -26, transition: { duration: 0.16 } }}
       transition={{ type: "spring", visualDuration: 0.38, bounce: 0.3 }}
     >
-      <div className="prompt__card frame">
+      {/* Without the first handler a tap would close the keyboard of a phone before it opens it. */}
+      <div className="prompt__card frame" data-solid onMouseDown={event => event.preventDefault()} onClick={onTap}>
         <p className="prompt__theme">{THEMES.find(theme => theme.id === prompt.theme)?.name}</p>
         <h2 className="prompt__text" aria-live="polite">{prompt.text}</h2>
         <p className="prompt__hint" aria-hidden="true"><Icon name="up" size={16} /> rarer answers fly further <Icon name="up" size={16} /></p>

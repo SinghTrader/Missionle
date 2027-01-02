@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useToday } from "@/lib/browser/clock";
 import { useStats } from "@/lib/browser/logbook";
+import { world } from "@/lib/world/world";
 import { formatDay, missionNumber } from "@/lib/game/calendar";
 import { isOver, totalOf } from "@/lib/game/mission";
 import { HowToPlay } from "../how-to-play";
@@ -23,6 +24,22 @@ export function Home() {
   const today = useToday();
   const stats = useStats();
   const [help, setHelp] = useState(false);
+  const deck = useRef<HTMLDivElement>(null);
+
+  // On a low screen the rocket has to stand between the title and the buttons.
+  useEffect(() => {
+    if (!deck.current) return;
+    const observer = new ResizeObserver(() => {
+      if (!deck.current) return;
+      const { offsetTop, offsetLeft, offsetWidth } = deck.current;
+      // On a phone on its side the buttons are next to the rocket.
+      world.setGround(offsetLeft > offsetWidth ? Infinity : offsetTop);
+    });
+    observer.observe(deck.current);
+    observer.observe(document.documentElement);
+    if (deck.current.parentElement) observer.observe(deck.current.parentElement);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const page = OLD_MODES[new URLSearchParams(window.location.search).get("mode") ?? ""];
@@ -51,7 +68,7 @@ export function Home() {
         </button>
       </header>
 
-      <div className="home__deck">
+      <div className="home__deck" ref={deck}>
         <button className="launch launch--big" type="button" onClick={start} disabled={today === null}>
           {done ? "See your result" : started ? "Resume mission" : "Begin launch"}
         </button>

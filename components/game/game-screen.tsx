@@ -2,7 +2,9 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { type RefObject, useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
 import type { Game } from "@/lib/browser/game";
+import { openKeyboard } from "@/lib/browser/keyboard";
 import { AnswerBar } from "./answer-bar";
 import { FlyingAnswer } from "./flying-answer";
 import { Hud } from "./hud";
@@ -27,7 +29,12 @@ export function GameScreen({ game, input }: { game: Game; input: RefObject<HTMLI
 
       <AnimatePresence mode="wait">
         {(phase === "ready" || phase === "answer") && prompt && (
-          <PromptCard key={index} prompt={prompt} count={phase === "ready" ? state.count : 0} />
+          <PromptCard
+            key={index}
+            prompt={prompt}
+            count={phase === "ready" ? state.count : 0}
+            onTap={() => openKeyboard(input.current)}
+          />
         )}
         {phase === "reveal" && round && (
           <Reveal
@@ -35,8 +42,8 @@ export function GameScreen({ game, input }: { game: Game; input: RefObject<HTMLI
             round={round}
             seed={`${prompt?.id}:${round.label}`}
             last={index === 6}
-            // Keeps the keyboard of a phone open for the next question.
-            onNext={() => { game.enter(); input.current?.focus({ preventScroll: true }); }}
+            // During this tap, or a phone does not open its keyboard for the next question.
+            onNext={() => { flushSync(game.enter); openKeyboard(input.current); }}
           />
         )}
         {phase === "offline" && (
@@ -54,6 +61,7 @@ export function GameScreen({ game, input }: { game: Game; input: RefObject<HTMLI
         )}
       </AnimatePresence>
 
+      {(phase === "ready" || phase === "answer") && <p className="upright">Turn your phone upright to answer</p>}
       <AnswerBar game={game} state={state} input={input} />
     </main>
   );

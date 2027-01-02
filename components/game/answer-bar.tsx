@@ -36,13 +36,16 @@ function useClock(running: boolean, deadline: number) {
 interface AnswerBarProps { game: Game; state: GameState; input: RefObject<HTMLInputElement | null> }
 
 /**
- * Stays on the page for the whole mission, also when it is not visible. That keeps the keyboard of a
- * phone open, and lets the Enter key do the next thing wherever the player is.
+ * Stays on the page for the whole mission, also when it is not visible. That lets the Enter key do the next
+ * thing wherever the player is, and a phone open its keyboard without another tap.
  */
 export function AnswerBar({ game, state, input }: AnswerBarProps) {
   const { phase, typed, note, suggestion, deadline } = state;
   const { box, digits } = useClock(phase === "answer", deadline);
   const shown = phase === "ready" || phase === "answer";
+
+  // Android needs this to open its keyboard; an iPhone only looks at the input mode.
+  useEffect(() => { if (shown) input.current?.focus({ preventScroll: true }); }, [shown, input]);
 
   return (
     <form
@@ -76,10 +79,12 @@ export function AnswerBar({ game, state, input }: AnswerBarProps) {
             className="answer__input"
             value={typed}
             onChange={event => game.type(event.target.value)}
-            placeholder={phase === "ready" ? "get ready…" : "type one answer…"}
+            placeholder={phase === "ready" ? "get ready…" : "your answer…"}
             aria-label="Your answer"
             tabIndex={shown ? 0 : -1}
             maxLength={60}
+            // The keyboard of a phone is only there while there is something to type.
+            inputMode={shown ? "text" : "none"}
             autoComplete="off"
             autoCorrect="off"
             autoCapitalize="off"

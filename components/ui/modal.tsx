@@ -8,12 +8,16 @@ interface ModalProps { title: string; open: boolean; onClose: () => void; childr
 /** A dialog that closes with Escape, its button or a click next to it. */
 export function Modal({ title, open, onClose, children }: ModalProps) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const top = useRef<HTMLHeadingElement>(null);
   const heading = useId();
 
   useEffect(() => {
     const element = dialog.current;
-    if (open && !element?.open) element?.showModal();
-    else if (!open) element?.close();
+    if (open && !element?.open) {
+      element?.showModal();
+      // The browser would pick the close button, and draw a ring around it.
+      top.current?.focus({ preventScroll: true });
+    } else if (!open) element?.close();
   }, [open]);
 
   return (
@@ -27,7 +31,7 @@ export function Modal({ title, open, onClose, children }: ModalProps) {
     >
       <div className="modal__body">
         <div className="modal__top">
-          <h2 id={heading}>{title}</h2>
+          <h2 id={heading} ref={top} tabIndex={-1}>{title}</h2>
           <button className="square" type="button" aria-label="Close" onClick={onClose}><Icon name="close" /></button>
         </div>
         {children}
