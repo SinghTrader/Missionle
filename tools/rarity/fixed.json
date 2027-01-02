@@ -1,0 +1,13 @@
+{
+"a country": {"10": ["egypt", "kenya", "nigeria", "southafrica", "southkorea", "argentina", "newzealand", "greece", "russia"]},
+"a U.S. state": {"100": ["southdakota"], "60": ["delaware"]},
+"a toy": {"30": ["blocks", "slime", "trainset", "rubikscube"]},
+"a disease, illness or injury": {"30": ["cut", "headache"], "60": ["jetlag", "strepthroat", "frostbite"]},
+"a herb or spice": {"10": ["salt"], "60": ["fivespice"]},
+"a musical instrument": {"60": ["cornet"]},
+"a job": {"60": ["shopassistant", "influencer", "streamer", "personaltrainer", "tattooartist"]},
+"a piece of clothing": {"60": ["flipflops", "cargopants", "onesie", "yogapants"]},
+"a dog breed": {"60": ["pembrokewelshcorgi"]},
+"a star you can find in the night sky, or the Sun": {"60": ["aldebaran"]},
+"a kind of shoe": {"10": ["flipflops"]}
+}

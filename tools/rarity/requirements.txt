@@ -1,0 +1,10 @@
+fastembed==0.10.1
+lightgbm==4.7.0
+numpy==2.6.0
+pandas==3.1.2
+requests==2.34.2
+scikit-learn==1.10.0
+scipy==1.18.1
+torch==2.16.0
+transformers==5.27.1
+wordfreq==3.1.1
