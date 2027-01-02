@@ -101,9 +101,14 @@ The publishable key is visible to every visitor. Never use a secret key in this 
 
 ## Deployment
 
-Pushing to `main` runs `.github/workflows/deploy.yml`, which tests, builds and publishes the site to GitHub Pages.
-Two settings on GitHub are needed once:
+GitHub Pages shows the files in the main folder of `main`. That is why the built site is there, next to the code:
+`_next/`, `.nojekyll`, `CNAME`, `sitemap.xml`, the `.html`, `.txt` and `.png` files, and a folder for each page. Do not
+change those by hand. To put a change online:
 
-- **Settings → Pages → Source**: GitHub Actions.
-- **Settings → Secrets and variables → Actions → Variables**: `NEXT_PUBLIC_SUPABASE_URL` and
-  `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+1. Make sure that `.env.local` has the two Supabase variables from `.env.example`.
+2. Run `npm run site`. It builds the site and replaces those files.
+3. Commit everything and push it to `main`. The site follows within a few minutes.
+
+It can be easier. Choose **GitHub Actions** in **Settings → Pages → Source**. From then on `.github/workflows/deploy.yml`
+builds and publishes every change in `main` by itself, and the built files in the main folder can be deleted. The two
+Supabase variables for that are already in **Settings → Secrets and variables → Actions → Variables**.
