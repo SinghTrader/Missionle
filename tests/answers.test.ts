@@ -1,49 +1,52 @@
-import { describe, expect, it } from "vitest";
-import { hintFor, judge, normalize } from "@/lib/missions/answers";
-import { dailyRounds, practiceRounds } from "@/lib/missions/engine";
-import { CURRENT_BANK_DAY, LAUNCH_DAY } from "@/lib/missions/calendar";
-import type { Round } from "@/lib/missions/types";
+import { describe, expect, test } from "vitest";
+import { editDistance, judge, normalize } from "../lib/game/answers";
+import { parse } from "../lib/questions/parse";
 
-function roundWith(prompt: string): Round {
-  for (let day = LAUNCH_DAY; day < CURRENT_BANK_DAY + 60; day++) {
-    const round = dailyRounds(day).find(item => item.prompt.startsWith(prompt));
-    if (round) return round;
-  }
-  throw new Error(`No round starts with "${prompt}"`);
-}
+const [pasta] = parse("food", `
+? Name something to eat
+10 spaghetti, berries = berry mix
+30 mac & cheese = macaroni and cheese, The Big One
+60 crème brûlée, pho, pie
+85 penne, pens
+`);
 
-const southAmerica = roundWith("Name a sovereign country in South America");
-const dice = roundWith("What total can you roll with two standard dice");
+const answerTo = (typed: string) => {
+  const verdict = judge(pasta, typed);
+  return verdict.kind === "miss" ? "miss" : `${verdict.kind}: ${verdict.answer.label}`;
+};
 
-describe("judge", () => {
-  it.each(["Brazil", "  brazil ", "BRASIL", "the Brazil"])("accepts %j", raw => {
-    expect(judge(raw, southAmerica, false)).toMatchObject({ kind: "match", corrected: false, answer: { id: "brazil" } });
-  });
-
-  it.each(["Brazl", "Brazzil", "Barzil", "Brasul"])("corrects the typo %j in a daily flight", raw => {
-    expect(judge(raw, southAmerica, false)).toMatchObject({ kind: "match", corrected: true, answer: { id: "brazil" } });
-  });
-
-  it("asks first in practice", () => {
-    const [paris] = practiceRounds("geography");
-    expect(judge("Pariss", paris, true)).toMatchObject({ kind: "suggestion", answer: { id: "paris" } });
-  });
-
-  it("rejects wrong answers and empty input", () => {
-    expect(judge("Germany", southAmerica, false).kind).toBe("miss");
-    expect(judge("   ", southAmerica, false).kind).toBe("miss");
-  });
-
-  it("reads numbers literally", () => {
-    expect(judge("7", dice, false)).toMatchObject({ kind: "match", answer: { id: "7" } });
-    expect(judge("７", dice, false)).toMatchObject({ kind: "match", answer: { id: "7" } });
-    for (const raw of ["-7", "1.0", "13"]) expect(judge(raw, dice, false).kind).toBe("miss");
-  });
+test("normalize ignores case, accents, spaces and punctuation", () => {
+  expect(normalize("  Crème-Brûlée! ")).toBe("cremebrulee");
+  expect(normalize("Mac & Cheese")).toBe("macandcheese");
+  expect(new Set(["C", "C++", "C#"].map(normalize)).size).toBe(3);
 });
 
-it("normalises accents, case and punctuation", () => expect(normalize("Café & Bar!")).toBe("cafeandbar"));
+test("editDistance counts a swap of two letters as one mistake", () => {
+  expect(editDistance("pasta", "pasta")).toBe(0);
+  expect(editDistance("psata", "pasta")).toBe(1);
+  expect(editDistance("", "abc")).toBe(3);
+});
 
-it("hints without giving the answer away", () => {
-  expect(hintFor(southAmerica)).toBe("One valid answer starts with “B”.");
-  expect(hintFor(dice)).toBe("One valid answer is between 4 and 10.");
+describe("judge", () => {
+  test.each([
+    ["Spaghetti", "hit: Spaghetti"],
+    ["some spaghetti", "hit: Spaghetti"],
+    ["MACARONI AND CHEESE", "hit: Mac & cheese"],
+    ["creme brulee", "hit: Crème brûlée"],
+    ["big one", "hit: The Big One"],
+    ["the big one", "hit: The Big One"],
+    ["berry", "hit: Berries"],
+    ["pies", "hit: Pie"],
+  ])("accepts %s", (typed, expected) => expect(answerTo(typed)).toBe(expected));
+
+  test.each([
+    ["spagetti", "almost: Spaghetti"],
+    ["creme brule", "almost: Crème brûlée"],
+  ])("asks about %s", (typed, expected) => expect(answerTo(typed)).toBe(expected));
+
+  test.each(["", "   ", "!!!", "banana", "pha", "the"])("rejects “%s”", typed => expect(answerTo(typed)).toBe("miss"));
+
+  test("does not guess between two answers that are equally close", () => {
+    expect(answerTo("pense")).toBe("miss");
+  });
 });
