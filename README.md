@@ -3,7 +3,7 @@
 A free daily space quiz: five questions, five jumps. How far from Home Base can you land?
 Live at [missionle.app](https://www.missionle.app).
 
-Built with Next.js, React and TypeScript, and exported as a static site. There is no server and no
+Built with Next.js, React, TypeScript and [Motion](https://motion.dev), and exported as a static site. There is no server and no
 account: progress lives in the player's browser.
 
 ## Development
@@ -32,10 +32,19 @@ secret key in this project. No page uses the database yet: progress is still sav
 | `app/` | One folder per page: home, `play`, `practice`, `archive`, `privacy` |
 | `components/flight/` | A running mission: question, map, report. `use-flight.ts` holds its state |
 | `components/deck/` | The screens around a mission: daily, practice picker, archive list |
+| `components/motion/` | Shared animated parts: turning planets, numbers that count up |
+| `app/template.tsx` | The jump between pages |
 | `lib/missions/` | The game rules, without any browser code. Questions are in `question-bank.ts` |
-| `lib/map/` | Canvas drawing for the star map |
+| `lib/map/` | Canvas drawing: the star map, the flight, the planets and the front page route |
+| `lib/motion.ts` | The timing every animation shares |
 | `lib/browser/` | Saved progress, the clock and the database client |
 | `styles/` | Plain CSS, one file per part of the site |
+
+## Animation
+
+A jump is the heart of the game. `star-chart.ts` flies the ship and reports back to React, which hides the
+question, moves the distance along and calls out the landing. Players who ask their device for less motion get
+the same information without the movement, so check new animations with that setting on.
 
 ## Changing questions
 

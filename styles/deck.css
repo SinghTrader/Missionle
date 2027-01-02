@@ -79,7 +79,7 @@
 }
 
 .toolbar__brand {
-  font: 900 clamp(1.02rem, 3.2vw, 1.65rem)/1 var(--mono);
+  font: semi-condensed 900 clamp(1.02rem, 3.2vw, 1.65rem)/1 var(--mono);
   letter-spacing: .13em;
   text-align: center;
   text-shadow: 2px 2px #4e3982;
@@ -89,7 +89,7 @@
   display: block;
   margin-top: 5px;
   color: #d3caee;
-  font: 700 .66rem/1.2 var(--mono);
+  font: semi-condensed 700 .66rem/1.2 var(--mono);
   letter-spacing: .12em;
   text-transform: uppercase;
 }
@@ -105,7 +105,7 @@
   color: #eee8ff;
   background: #171933ed;
   box-shadow: 2px 2px 0 #0c0e21;
-  font: 700 .77rem/1.25 var(--mono);
+  font: semi-condensed 700 .77rem/1.25 var(--mono);
   text-align: center;
   text-decoration: none;
 }
@@ -134,7 +134,7 @@
 @media (max-width: 570px) {
   .deck--deep .deck__frame { width: calc(100% - 18px); }
   .toolbar { min-height: 56px; gap: 6px; }
-  .deck--deep .toolbar__brand { letter-spacing: .07em; }
+  .deck .toolbar__brand { font-size: .94rem; letter-spacing: .02em; }
   .toolbar__brand span { font-size: .59rem; letter-spacing: .05em; }
-  .toolbar__button { padding-inline: 5px; font-size: .69rem; }
+  .toolbar__button { padding-inline: 6px; font-size: .7rem; font-stretch: condensed; white-space: nowrap; }
 }

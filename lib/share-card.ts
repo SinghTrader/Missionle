@@ -1,5 +1,5 @@
 import { hash, seededRandom } from "./hash";
-import { bounds } from "./map/geometry";
+import { bounds, curvePoint } from "./map/geometry";
 import { paintCourse, paintPlanet, STOP_COLORS } from "./map/paint";
 import { formatDistance } from "./missions/engine";
 import type { Stop } from "./missions/types";
@@ -55,7 +55,7 @@ export async function drawShareCard({ heading, path, seed }: ShareCard): Promise
   ctx.lineWidth = 5;
   ctx.strokeStyle = "#8cf0d9";
   ctx.setLineDash([12, 8]);
-  for (let i = 1; i < stops.length; i++) paintCourse(ctx, stops[i - 1], stops[i]);
+  for (let i = 1; i < stops.length; i++) paintCourse(ctx, t => curvePoint(stops[i - 1], stops[i], t));
   ctx.setLineDash([]);
   stops.forEach((stop, index) => paintPlanet(ctx, stop, 13, STOP_COLORS[index % STOP_COLORS.length], index === 3));
 

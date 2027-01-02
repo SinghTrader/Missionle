@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useReducer, useRef } from "react";
 import { readTrail, saveJump, watchLogbooks } from "@/lib/browser/storage";
 import { hintFor, judge } from "@/lib/missions/answers";
-import { formatDistance, routeFrom, unchartedStops } from "@/lib/missions/engine";
+import { formatDistance, isLongestJump, routeFrom, unchartedStops } from "@/lib/missions/engine";
 import type { Mission } from "@/lib/missions/mission";
 import type { Answer } from "@/lib/missions/types";
 
@@ -15,6 +15,8 @@ interface FlightState {
   saving: boolean;
   draft: string;
   invalid: boolean;
+  /** Counts wrong answers, so each one can shake the field again. */
+  misses: number;
   feedback: string;
   /** Shown in front of the arrival message when a typo was corrected. */
   note: string;
@@ -38,7 +40,7 @@ type FlightAction =
 
 function start(trail: Answer[]): FlightState {
   return {
-    trail, launching: null, saving: false, draft: "", invalid: false, feedback: "", note: "",
+    trail, launching: null, saving: false, draft: "", invalid: false, misses: 0, feedback: "", note: "",
     suggestion: null, focus: trail.length, headingFocus: { scroll: false },
   };
 }
@@ -55,7 +57,7 @@ function reduce(state: FlightState, action: FlightAction): FlightState {
       };
     case "miss":
       return {
-        ...state, invalid: true, suggestion: null,
+        ...state, invalid: true, misses: state.misses + 1, suggestion: null,
         feedback: "That answer does not match this question. Try another spelling or answer.",
       };
     case "suggest":
@@ -150,6 +152,8 @@ export function useFlight(mission: Mission) {
     busy,
     path,
     target,
+    /** True while the jump under way is the longest one this question allows. */
+    longest: launching !== null && isLongestJump(rounds[trail.length], launching[trail.length]),
     uncharted,
     round: rounds.at(trail.length),
     done: trail.length === rounds.length,

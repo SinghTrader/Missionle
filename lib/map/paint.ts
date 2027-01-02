@@ -1,64 +1,120 @@
 import { hash, seededRandom } from "../hash";
-import { curvePoint, type Point } from "./geometry";
+import type { Point } from "./geometry";
+import { planetSprite } from "./planet";
 
 type Ctx = CanvasRenderingContext2D;
 
 export const STOP_COLORS = ["#80eed2", "#f7bd83", "#bc9af9", "#75d4ec", "#f396bb", "#a9e780"];
 
-export function paintCourse(ctx: Ctx, from: Point, to: Point, progress = 1) {
+/** A route through screen space, from 0 at the start to 1 at the destination. */
+export type Course = (t: number) => Point;
+
+export function paintCourse(ctx: Ctx, course: Course, progress = 1) {
   ctx.beginPath();
-  ctx.moveTo(from.x, from.y);
-  const steps = Math.max(1, Math.ceil(progress * 28));
+  const start = course(0);
+  ctx.moveTo(start.x, start.y);
+  const steps = Math.max(1, Math.ceil(progress * 40));
   for (let step = 1; step <= steps; step++) {
-    const point = curvePoint(from, to, (progress * step) / steps);
+    const point = course((progress * step) / steps);
     ctx.lineTo(point.x, point.y);
   }
   ctx.stroke();
 }
 
-const planetSprites = new Map<string, HTMLCanvasElement>();
-
-function planetSprite(color: string): HTMLCanvasElement | null {
-  const cached = planetSprites.get(color);
-  if (cached) return cached;
-
-  const sprite = document.createElement("canvas");
-  sprite.width = sprite.height = 30;
-  const ctx = sprite.getContext("2d");
-  if (!ctx) return null;
-  const rgb = [1, 3, 5].map(index => parseInt(color.slice(index, index + 2), 16));
-
-  for (let row = 0; row < 30; row++) {
-    for (let col = 0; col < 30; col++) {
-      const dx = (col - 14.5) / 14.5;
-      const dy = (row - 14.5) / 14.5;
-      if (dx * dx + dy * dy > 1) continue;
-      const light = 0.78 - dx * 0.32 - dy * 0.29 +
-        Math.sin(row * 0.67 + col * 0.12) * 0.14 + ((row + col) % 2) * 0.035;
-      const shade = Math.round(Math.max(0.23, Math.min(1.17, light)) * 8) / 8;
-      ctx.fillStyle = `rgb(${rgb.map(channel => Math.min(255, Math.round(channel * shade))).join(",")})`;
-      ctx.fillRect(col, row, 1, 1);
-    }
-  }
-
-  planetSprites.set(color, sprite);
-  return sprite;
-}
-
-export function paintPlanet(ctx: Ctx, { x, y }: Point, radius: number, color: string, ring = false) {
-  const sprite = planetSprite(color);
-  if (!sprite) return;
+/** `turn` picks one of the `SPRITE_TURNS` positions of a spinning planet. */
+export function paintPlanet(ctx: Ctx, { x, y }: Point, radius: number, color: string, ring = false, turn = 0) {
+  const paintRing = (from: number) => {
+    ctx.beginPath();
+    ctx.ellipse(x, y, radius * 1.5, radius * 0.42, -0.36, from, from + Math.PI);
+    ctx.stroke();
+  };
 
   ctx.save();
   ctx.imageSmoothingEnabled = false;
+  ctx.setLineDash([]);
+  ctx.strokeStyle = `${color}c8`;
+  ctx.lineWidth = Math.max(1.5, radius * 0.12);
+  if (ring) paintRing(Math.PI);
   const size = Math.round(radius * 2);
+  const sprite = planetSprite(color, turn, radius > 40 ? 96 : undefined);
   ctx.drawImage(sprite, Math.round(x - radius), Math.round(y - radius), size, size);
-  if (ring) {
-    ctx.strokeStyle = `${color}b0`;
-    ctx.lineWidth = Math.max(1, radius * 0.08);
+  if (ring) paintRing(0);
+  ctx.restore();
+}
+
+const EXHAUST_COLORS = ["#fff3d6", "#ffcd8b", "#f396bb", "#8f7fd6"];
+
+/** Pixels that stream out behind the ship. `power` runs from 0 to 1. */
+export function paintExhaust(ctx: Ctx, course: Course, progress: number, power: number, scale = 1) {
+  const random = seededRandom(Math.floor(progress * 90));
+  ctx.save();
+  for (let puff = 0; puff < 28; puff++) {
+    const t = progress - 0.014 - puff * 0.011;
+    if (t < 0) break;
+    const { x, y } = course(t);
+    const spread = puff * 0.5 * scale;
+    const size = Math.round((puff < 9 ? 4 : puff < 19 ? 3 : 2) * scale);
+    ctx.globalAlpha = power * (1 - puff / 28);
+    ctx.fillStyle = EXHAUST_COLORS[Math.floor(puff / 7)];
+    ctx.fillRect(Math.round(x + (random() - 0.5) * spread), Math.round(y + (random() - 0.5) * spread), size, size);
+  }
+  ctx.restore();
+}
+
+/** Stars that streak past while the ship is under way. */
+export function paintStreaks(ctx: Ctx, width: number, height: number, course: Course, progress: number, power: number) {
+  const from = course(0);
+  const to = course(1);
+  const length = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+  const dx = (to.x - from.x) / length;
+  const dy = (to.y - from.y) / length;
+  const random = seededRandom(0x51a7);
+  const wrap = (value: number, size: number) => ((value % size) + size) % size;
+
+  ctx.save();
+  ctx.setLineDash([]);
+  ctx.lineWidth = 1.5;
+  for (let i = 0; i < 34; i++) {
+    const depth = 0.3 + random() * 0.7;
+    const travelled = progress * 900 * depth;
+    const x = wrap(random() * width - dx * travelled, width);
+    const y = wrap(random() * height - dy * travelled, height);
+    const tail = 10 + power * 74 * depth;
+    ctx.globalAlpha = power * depth * 0.55;
+    ctx.strokeStyle = i % 5 === 0 ? "#c5b5ff" : "#a9bbe3";
     ctx.beginPath();
-    ctx.ellipse(x, y, radius * 1.44, radius * 0.39, -0.36, 0, 2 * Math.PI);
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + dx * tail, y + dy * tail);
     ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/** Rings and sparks where the ship touches down. `force` from 0 to 1 makes a bigger burst. */
+export function paintLanding(
+  ctx: Ctx, { x, y }: Point, color: string, progress: number, force: number, scale: number,
+) {
+  const reach = 1 - (1 - progress) ** 3;
+  const random = seededRandom(0xb0a7);
+  ctx.save();
+  ctx.setLineDash([]);
+  ctx.globalAlpha = (1 - progress) ** 1.4;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  for (const delay of [0, 0.34]) {
+    const ring = Math.max(0, reach - delay);
+    if (!ring) continue;
+    ctx.beginPath();
+    ctx.arc(x, y, (15 + ring * (50 + force * 55)) * scale, 0, 2 * Math.PI);
+    ctx.stroke();
+  }
+  const sparks = Math.round(12 + force * 24);
+  for (let i = 0; i < sparks; i++) {
+    const angle = ((i + random() * 0.8) / sparks) * 2 * Math.PI;
+    const distance = (14 + reach * (34 + random() * (36 + force * 64))) * scale;
+    ctx.fillStyle = i % 3 === 0 ? "#ffcd8b" : i % 3 === 1 ? color : "#f0effb";
+    const size = Math.round((i % 4 === 0 ? 4 : 3) * scale);
+    ctx.fillRect(Math.round(x + Math.cos(angle) * distance), Math.round(y + Math.sin(angle) * distance), size, size);
   }
   ctx.restore();
 }

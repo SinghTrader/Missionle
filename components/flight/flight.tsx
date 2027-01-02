@@ -1,5 +1,6 @@
 "use client";
 
+import { useMotionValue } from "motion/react";
 import { useEffect, useRef, type ReactNode } from "react";
 import type { Mission } from "@/lib/missions/mission";
 import { Countdown } from "./countdown";
@@ -25,6 +26,11 @@ export function Flight({ mission, hudAction, reportActions, onChangeTheme }: Fli
   const map = useRef<StarMapHandle>(null);
   const daily = mission.kind === "daily";
 
+  // The map moves this during a jump. Afterwards it is always the distance of the last stop.
+  const reached = flight.path[flight.path.length - 1].distance;
+  const distance = useMotionValue(reached);
+  useEffect(() => distance.set(reached), [distance, reached]);
+
   useEffect(() => {
     heading.current?.focus({ preventScroll: !flight.headingFocus.scroll });
   }, [flight.headingFocus]);
@@ -36,6 +42,7 @@ export function Flight({ mission, hudAction, reportActions, onChangeTheme }: Fli
       rounds={mission.rounds.length}
       headingRef={heading}
       hints={mission.kind === "practice"}
+      overlay={daily}
       onChangeTheme={onChangeTheme}
     />
   );
@@ -46,7 +53,7 @@ export function Flight({ mission, hudAction, reportActions, onChangeTheme }: Fli
         title={mission.title}
         rounds={mission.rounds.length}
         step={flight.trail.length}
-        distance={flight.path[flight.path.length - 1].distance}
+        distance={distance}
       >
         {daily && <Countdown />}
         {hudAction}
@@ -60,9 +67,11 @@ export function Flight({ mission, hudAction, reportActions, onChangeTheme }: Fli
         backdrop={daily ? "calm" : "deep"}
         path={flight.path}
         target={flight.target}
+        longest={flight.longest}
         uncharted={flight.uncharted}
         focus={flight.focus}
         onSelect={flight.select}
+        onTravel={value => distance.set(value)}
         onArrive={flight.arrive}
       />
       {!daily && question}

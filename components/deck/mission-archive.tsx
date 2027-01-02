@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Flight } from "@/components/flight/flight";
@@ -8,6 +9,7 @@ import { readTrail } from "@/lib/browser/storage";
 import { formatWeekday, isoDate, LAUNCH_DAY, missionNumber } from "@/lib/missions/calendar";
 import { DAILY_ROUNDS, finalDistance, formatDistance } from "@/lib/missions/engine";
 import { loggedMission, type LoggedMission } from "@/lib/missions/mission";
+import { GLIDE } from "@/lib/motion";
 import { LoadingPanel } from "./loading-panel";
 
 const ARCHIVE_DAYS = 7;
@@ -63,13 +65,13 @@ function MissionList({ today, onPick }: { today: number; onPick: (day: number) =
       </div>
       {days.length === 0 && <p>Earlier missions will appear here after the next daily reset.</p>}
       <ol className="archive__list" aria-label="Previous missions">
-        {days.map(day => <MissionRow key={day} day={day} onPick={() => onPick(day)} />)}
+        {days.map((day, index) => <MissionRow key={day} day={day} index={index} onPick={() => onPick(day)} />)}
       </ol>
     </section>
   );
 }
 
-function MissionRow({ day, onPick }: { day: number; onPick: () => void }) {
+function MissionRow({ day, index, onPick }: { day: number; index: number; onPick: () => void }) {
   const trail = readTrail("archive", day);
   const title = `Mission #${missionNumber(day)}`;
   const row = trail.length === DAILY_ROUNDS
@@ -85,7 +87,12 @@ function MissionRow({ day, onPick }: { day: number; onPick: () => void }) {
       : { state: "new", status: "Unplayed", action: "Launch mission", detail: null };
 
   return (
-    <li className={`mission-row mission-row--${row.state}`}>
+    <motion.li
+      className={`mission-row mission-row--${row.state}`}
+      initial={{ opacity: 0, x: -20 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ duration: 0.45, delay: index * 0.045, ease: GLIDE }}
+    >
       <div className="mission-row__title">
         <time dateTime={isoDate(day)}>{formatWeekday(day)}</time>
         <span>{title}</span>
@@ -93,6 +100,9 @@ function MissionRow({ day, onPick }: { day: number; onPick: () => void }) {
       <div className="mission-row__status">
         <strong>{row.status}</strong>
         {row.detail && <span>{row.detail}</span>}
+      </div>
+      <div className="mission-row__jumps" aria-hidden="true">
+        {Array.from({ length: DAILY_ROUNDS }, (_, jump) => <i key={jump} data-flown={jump < trail.length} />)}
       </div>
       <button
         type="button"
@@ -102,6 +112,6 @@ function MissionRow({ day, onPick }: { day: number; onPick: () => void }) {
       >
         {row.action}
       </button>
-    </li>
+    </motion.li>
   );
 }

@@ -3,7 +3,8 @@ import type { Question } from "./types";
 
 export interface PracticeTheme {
   label: string;
-  icon: string;
+  /** Colour of the theme's planet. */
+  color: string;
   description: string;
   questions: [topic: string, question: Question][];
 }
@@ -11,7 +12,7 @@ export interface PracticeTheme {
 export const practiceThemes = {
   geography: {
     label: "Geography",
-    icon: "◎",
+    color: "#a0f4dc",
     description: "Capitals, countries and borders",
     questions: [
       ["Geography", question("What is the capital of France?", "Paris")],
@@ -23,7 +24,7 @@ export const practiceThemes = {
   },
   film: {
     label: "Film",
-    icon: "▷",
+    color: "#f2aecc",
     description: "Characters, actors and big-screen favourites",
     questions: [
       ["Film", question("What kind of fish is Nemo in Finding Nemo?", "Clownfish")],
@@ -35,7 +36,7 @@ export const practiceThemes = {
   },
   science: {
     label: "Science",
-    icon: "✦",
+    color: "#c6afff",
     description: "Space, forces and the air around us",
     questions: [
       ["Science", question("Which planet is nicknamed the Red Planet?", "Mars")],
@@ -49,7 +50,7 @@ export const practiceThemes = {
   },
   sports: {
     label: "Sports",
-    icon: "⚑",
+    color: "#ffd39d",
     description: "Courts, leagues and Olympic hosts",
     questions: [
       ["Sports", question("What sport is played in the NBA?", "Basketball")],
@@ -63,7 +64,7 @@ export const practiceThemes = {
   },
   mixed: {
     label: "Mixed Trivia",
-    icon: "◇",
+    color: "#91dff6",
     description: "A mix of numbers and music",
     questions: [
       ["Numbers", question("How many sides does a hexagon have?", ["6"], { "6": ["Six"] })],

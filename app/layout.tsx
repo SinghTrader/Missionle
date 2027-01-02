@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
+import { Martian_Mono } from "next/font/google";
 import type { ReactNode } from "react";
+import { MotionRoot } from "@/components/motion/motion-root";
 import { SITE_URL, TAGLINE } from "@/lib/site";
 import "@/styles/base.css";
 import "@/styles/landing.css";
@@ -7,6 +9,9 @@ import "@/styles/deck.css";
 import "@/styles/flight.css";
 import "@/styles/pickers.css";
 import "@/styles/privacy.css";
+
+// Hosted with the site, so the game looks the same on every computer.
+const mono = Martian_Mono({ subsets: ["latin"], axes: ["wdth"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -26,8 +31,8 @@ export const viewport: Viewport = { themeColor: "#0c0d15" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang="en" className={mono.variable}>
+      <body><MotionRoot>{children}</MotionRoot></body>
     </html>
   );
 }

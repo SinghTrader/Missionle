@@ -1,10 +1,13 @@
 "use client";
 
+import { motion, type MotionStyle } from "motion/react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Flight } from "@/components/flight/flight";
+import { PixelPlanet } from "@/components/motion/pixel-planet";
 import { practiceMission, type PracticeMission } from "@/lib/missions/mission";
 import { practiceThemes, type PracticeThemeId } from "@/lib/missions/practice-themes";
+import { SETTLE } from "@/lib/motion";
 
 export function PracticeFlight() {
   const [mission, setMission] = useState<PracticeMission | null>(null);
@@ -43,15 +46,23 @@ function ThemePicker({ onPick }: { onPick: (theme: PracticeThemeId) => void }) {
         <p>Choose a theme to launch a three-question flight.</p>
       </div>
       <div className="themes">
-        {(Object.keys(practiceThemes) as PracticeThemeId[]).map(id => {
-          const { label, icon, description } = practiceThemes[id];
+        {(Object.keys(practiceThemes) as PracticeThemeId[]).map((id, index) => {
+          const { label, color, description } = practiceThemes[id];
           return (
-            <button key={id} type="button" className={`theme theme--${id}`} onClick={() => onPick(id)}>
-              <span className="theme__icon" aria-hidden="true">{icon}</span>
+            <motion.button
+              key={id}
+              type="button"
+              className="theme"
+              style={{ "--theme-accent": color } as MotionStyle}
+              onClick={() => onPick(id)}
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ ...SETTLE, delay: index * 0.05 }}
+            >
+              <PixelPlanet className="theme__planet" color={color} detail={44} period={18} />
               <strong>{label}</strong>
               <span className="theme__description">{description}</span>
-              <span className="theme__arrow" aria-hidden="true">↗</span>
-            </button>
+            </motion.button>
           );
         })}
       </div>

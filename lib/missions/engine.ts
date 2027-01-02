@@ -10,6 +10,7 @@ export const HOME: Stop = { x: 0, y: 0, label: "Home Base", jump: 0, distance: 0
 
 const MIN_JUMP = 1050;
 const JUMP_SPREAD = 1420;
+export const MAX_JUMP = MIN_JUMP + JUMP_SPREAD;
 
 const distance = new Intl.NumberFormat("en-US");
 export const formatDistance = (value: number) => `${distance.format(Math.round(value))} LY`;
@@ -59,6 +60,13 @@ function buildRound(question: Question, topic: string, seed: string | number, so
 
 /** Rounding moves a jump slightly off its tier, so measure what the ship actually flies. */
 export const jumpLength = (answer: Answer) => Math.hypot(answer.dx, answer.dy);
+
+/** From 0 for the most obvious answer to 1 for the rarest one. */
+export const jumpTier = (jump: number) => Math.max(0, Math.min(1, (jump - MIN_JUMP) / JUMP_SPREAD));
+
+/** Whether no other answer in the round would have carried the ship further. */
+export const isLongestJump = ({ answers }: Round, answer: Answer) =>
+  answers.length > 1 && answers[answers.length - 1].id === answer.id;
 
 export function destination(from: Stop, answer: Answer): Stop {
   const x = from.x + answer.dx;

@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { DAILY_ROUNDS, dailyRounds, HOME, practiceRounds, routeFrom, unchartedStops } from "@/lib/missions/engine";
+import {
+  DAILY_ROUNDS, dailyRounds, HOME, isLongestJump, jumpLength, jumpTier, practiceRounds, routeFrom, unchartedStops,
+} from "@/lib/missions/engine";
 import { CURRENT_BANK_DAY, formatCountdown, LAUNCH_DAY, missionNumber } from "@/lib/missions/calendar";
 import { practiceThemes, type PracticeThemeId } from "@/lib/missions/practice-themes";
 import type { Round } from "@/lib/missions/types";
@@ -50,6 +52,30 @@ describe("routes", () => {
       expect(stops.length).toBe(Math.min(3, round.answers.length));
     }
     expect(unchartedStops(HOME, undefined)).toEqual([]);
+  });
+});
+
+describe("jumps", () => {
+  const rounds = dailyRounds(CURRENT_BANK_DAY);
+
+  it("calls out only the longest jump of a round", () => {
+    for (const round of rounds) {
+      const longest = round.answers.filter(answer => isLongestJump(round, answer));
+      expect(longest).toHaveLength(1);
+      // Rounding can move a jump by a light-year at most.
+      const reach = Math.max(...round.answers.map(jumpLength));
+      expect(reach - jumpLength(longest[0])).toBeLessThan(1.5);
+    }
+  });
+
+  it("does not praise the only possible answer", () => {
+    const [round] = practiceRounds("geography");
+    expect(round.answers).toHaveLength(1);
+    expect(isLongestJump(round, round.answers[0])).toBe(false);
+  });
+
+  it("rates jumps from 0 to 1", () => {
+    expect([jumpTier(900), jumpTier(1760), jumpTier(3000)]).toEqual([0, 0.5, 1]);
   });
 });
 
