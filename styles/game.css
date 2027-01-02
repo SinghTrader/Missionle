@@ -1,0 +1,242 @@
+/* Everything in a mission is placed inside the part of the screen above the keyboard. */
+.cockpit {
+  position: fixed;
+  z-index: 10;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--visible);
+  overflow: hidden;
+  transform: translateY(var(--shift));
+  pointer-events: none;
+}
+
+.cockpit button, .cockpit input { pointer-events: auto; }
+
+/* Top row */
+
+.hud {
+  position: absolute;
+  top: calc(12px + env(safe-area-inset-top));
+  left: 50%;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  width: min(1060px, calc(100% - 268px));
+  text-shadow: 0 2px 0 #090a1f, 0 0 10px #090a1f;
+  transform: translateX(-50%);
+  animation: arrive .5s .15s backwards steps(8);
+}
+
+@keyframes arrive { from { opacity: 0; translate: 0 -60px; } }
+
+.hud__side { display: grid; }
+.hud__side--right { text-align: right; }
+.hud__middle { display: grid; justify-items: center; gap: 5px; padding-top: 4px; }
+.hud__label { color: var(--violet); font-size: 1.05rem; line-height: 1; text-transform: uppercase; }
+.hud__value { font-size: 2.1rem; font-variant-numeric: tabular-nums; line-height: .95; }
+.hud__value small { color: var(--soft); font-size: .6em; }
+
+.steps { display: flex; gap: 5px; }
+.steps li { width: 20px; height: 20px; border: 3px solid #090a1f; outline: 2px solid var(--line); background: #1d1c40; }
+.steps li { margin: 2px; }
+.steps li[data-now="true"] { outline-color: #fff; background: var(--violet); animation: blink 1s infinite steps(2, jump-none); }
+
+@keyframes blink { to { background: #1d1c40; } }
+
+/* The question */
+
+.prompt {
+  position: absolute;
+  top: clamp(84px, 15%, 150px);
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  width: min(680px, calc(100% - 28px));
+  margin-left: calc(min(680px, 100% - 28px) / -2);
+}
+
+.prompt__card { --rim: var(--violet); width: calc(100% - 8px); padding: 14px 20px 13px; text-align: center; }
+.prompt__theme { color: var(--mint); font-size: 1.1rem; line-height: 1; text-transform: uppercase; }
+.prompt__text { margin: 7px 0 9px; font-size: clamp(1.75rem, 6.6vw, 2.7rem); line-height: 1; text-wrap: balance; }
+.prompt__hint { color: var(--soft); font-size: 1.05rem; line-height: 1; }
+
+.prompt__hint { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.prompt__hint .icon { color: var(--amber); }
+
+.prompt__count {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 16px 7px;
+  background: #090a1fd9;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.prompt__count b { display: inline-block; min-width: 16px; color: var(--amber); font-size: 1.5em; }
+
+/* The answer bar */
+
+.answer {
+  position: absolute;
+  right: 0;
+  bottom: calc(clamp(10px, 4%, 44px) + env(safe-area-inset-bottom));
+  left: 0;
+  width: min(760px, calc(100% - 20px));
+  margin-inline: auto;
+  opacity: 0;
+  transform: translateY(130px);
+  transition: opacity .18s, transform .38s cubic-bezier(.2, 1.3, .4, 1);
+}
+
+/* Not "display: none": the input has to keep the focus, and a phone its keyboard. */
+.answer[data-shown="true"] { opacity: 1; transform: none; }
+.answer[data-shown="false"] :is(button, input) { pointer-events: none; }
+.answer[data-waiting="true"] :is(.radar, .launch) { opacity: .45; }
+
+.answer__note {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  width: max-content;
+  max-width: 100%;
+  padding: 6px 15px 8px;
+  color: #ffd3c9;
+  background: #41152cf2;
+  font-size: 1.2rem;
+  line-height: 1.05;
+  text-align: center;
+  translate: -50% 0;
+}
+
+.answer__note[data-good="true"] { color: var(--ink); background: var(--amber); }
+
+.answer__row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; }
+
+.radar {
+  --tone: var(--mint);
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  padding: 6px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #0c0d26 0 21px, transparent 22px),
+    conic-gradient(var(--tone) calc(var(--left, 1) * 360deg), #2a2853 0);
+  box-shadow: 0 0 0 4px #090a1f, 0 0 0 7px var(--line);
+  font-size: 1.9rem;
+  line-height: 1;
+}
+
+.answer[data-hurry] .radar { --tone: #ff7f6b; color: #ffb3a4; animation: hurry .5s infinite steps(2, jump-none); }
+@keyframes hurry { to { box-shadow: 0 0 0 4px #090a1f, 0 0 0 9px #ff7f6b; } }
+
+.answer__field { position: relative; min-width: 0; }
+
+.answer__input {
+  display: block;
+  width: 100%;
+  height: 60px;
+  padding: 0 14px 8px;
+  border: 4px solid var(--violet);
+  border-radius: 0;
+  outline: 4px solid #090a1f;
+  color: #fff;
+  background: #12122bf5;
+  caret-color: var(--mint);
+  font-size: 1.7rem;
+  appearance: none;
+}
+
+.answer__input:focus { border-color: var(--mint); }
+.answer__input::placeholder { color: #a5a0cc; opacity: 1; }
+.answer__time { position: absolute; right: 4px; bottom: 4px; left: 4px; height: 6px; background: #2a2853; }
+.answer__time i { display: block; height: 100%; background: var(--mint); transform: scaleX(var(--left, 1)); transform-origin: left; }
+.answer[data-hurry] .answer__time i { background: #ff7f6b; }
+
+/* The answer on its way up */
+
+.flyer { position: absolute; top: 50%; right: 0; left: 0; display: grid; justify-items: center; height: 0; align-content: center; }
+
+.flyer__pill {
+  --rim: #090a1f;
+  max-width: calc(100% - 90px);
+  padding: 7px 24px 11px;
+  color: var(--ink);
+  background: var(--glow);
+  font-size: clamp(1.5rem, 6vw, 2.1rem);
+  line-height: 1;
+  text-align: center;
+  overflow-wrap: anywhere;
+  transition: background-color .12s;
+}
+
+/* What it was worth. The trophy itself is part of the world, at 30% of the height. */
+
+.reveal {
+  position: absolute;
+  top: calc(30% + clamp(62px, 15vh, 118px));
+  right: 14px;
+  left: 14px;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+  text-shadow: 0 3px 0 #090a1f, 0 0 14px #090a1f;
+}
+
+.reveal__tier { color: var(--glow); font-size: clamp(2.9rem, 12vw, 4.8rem); line-height: .8; text-transform: uppercase; }
+.reveal__answer { margin-top: 8px; font-size: clamp(1.4rem, 5.4vw, 1.9rem); line-height: 1; }
+.reveal__points { color: var(--amber); font-size: 1.9rem; line-height: 1.05; }
+.reveal__points small { color: var(--soft); font-size: .68em; }
+.reveal__remark { max-width: 30em; margin-bottom: 12px; color: var(--soft); font-size: 1.2rem; line-height: 1.1; text-wrap: balance; }
+.reveal .launch { text-shadow: none; }
+
+.offline { position: absolute; top: 30%; left: 50%; width: min(440px, calc(100% - 40px)); text-align: center; transform: translateX(-50%); }
+.offline h2 { font-size: 2.2rem; line-height: 1; }
+.offline p { margin: 10px 0 16px; color: var(--soft); }
+
+@media (max-width: 700px) {
+  .corner--right[data-playing="true"] .corner__extra { display: none; }
+  .hud { grid-template-columns: 1fr 1fr; width: calc(100% - 128px); row-gap: 9px; }
+  .hud__side { text-align: center; }
+  .hud__value { font-size: 1.75rem; }
+  .hud__label { font-size: .95rem; }
+  .hud__middle { grid-row: 2; grid-column: 1 / -1; padding: 0; }
+  .hud__middle .hud__label { display: none; }
+  .steps { gap: 3px; }
+  .steps li { width: 17px; height: 13px; }
+  .prompt { top: 92px; top: calc(92px + env(safe-area-inset-top)); gap: 8px; }
+  .prompt__card { padding: 11px 12px; }
+  .radar { width: 54px; height: 54px; font-size: 1.6rem; background: radial-gradient(circle, #0c0d26 0 17px, transparent 18px), conic-gradient(var(--tone) calc(var(--left, 1) * 360deg), #2a2853 0); }
+  .answer__row { gap: 11px; }
+  .answer__input { height: 54px; padding-inline: 10px; font-size: 1.5rem; }
+  .answer .launch { min-height: 42px; padding-inline: 12px; font-size: 1.2rem; }
+}
+
+/* With the keyboard open there is not much room left. */
+@media (max-width: 700px) {
+  .cockpit { container: cockpit / size; }
+
+  @container cockpit (max-height: 480px) {
+    .prompt__hint, .reveal__remark { display: none; }
+    .prompt__text { font-size: clamp(1.5rem, 6.2vw, 2rem); }
+    .reveal { top: calc(30% + 78px); }
+    .reveal__tier { font-size: 2.6rem; }
+    .reveal__points { margin-bottom: 8px; }
+  }
+}
+
+@media (max-height: 520px) and (min-width: 701px) {
+  .prompt { top: 70px; }
+  .prompt__hint, .reveal__remark { display: none; }
+  .reveal { top: 45%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud, .steps li, .answer[data-hurry] .radar { animation: none !important; }
+  .answer { transition: opacity .18s; transform: none; }
+}

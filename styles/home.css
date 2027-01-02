@@ -1,0 +1,119 @@
+/* Pages fade out while a mission is flown on top of them. */
+.page { transition: opacity .35s, visibility .35s; }
+.page[data-away="true"] { position: fixed; inset: 0; overflow: hidden; visibility: hidden; opacity: 0; }
+
+.home {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 100dvh;
+  padding: clamp(66px, 8.4dvh, 110px) 16px calc(clamp(16px, 3.4dvh, 34px) + env(safe-area-inset-bottom));
+  text-align: center;
+}
+
+.home__head, .home__deck { display: grid; justify-items: center; }
+
+.title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(4.6rem, min(21vw, 20.5dvh), 11.5rem);
+  letter-spacing: .01em;
+  line-height: .72;
+  color: #fff;
+  text-shadow: .035em .035em 0 #855ae0, .07em .07em 0 #2b1c63;
+}
+
+.title > span { position: relative; }
+.title__planet { width: .58em; height: .58em; margin: .05em .035em 0; filter: drop-shadow(0 0 .09em #855ae0aa); }
+
+/* A radio that loses its signal every few seconds */
+.title > span::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  color: var(--mint);
+  text-shadow: none;
+  opacity: 0;
+  animation: glitch 6.5s infinite steps(1);
+}
+
+.title > span:last-child::after { animation-delay: .06s; color: #ff8fb8; }
+
+@keyframes glitch {
+  0%, 100% { opacity: 0; }
+  91% { opacity: .9; clip-path: inset(18% 0 58% 0); transform: translateX(-.05em); }
+  92% { opacity: .9; clip-path: inset(62% 0 12% 0); transform: translateX(.07em); }
+  93% { opacity: 0; }
+  95% { opacity: .9; clip-path: inset(40% 0 40% 0); transform: translateX(.04em); }
+  96% { opacity: 0; }
+}
+
+.home__tag { margin-top: clamp(14px, 2.4dvh, 26px); font-size: clamp(1.5rem, 5.4vw, 2.3rem); line-height: 1; }
+.home__rules { margin-top: 8px; color: var(--soft); font-size: clamp(1rem, 4.1vw, 1.25rem); line-height: 1.15; }
+.home__rules span { display: inline-block; }
+.home__tag, .home__rules, .home__help { text-shadow: 0 2px 0 #1a1348, 0 0 6px #1a1348, 0 0 14px #1a1348; }
+
+.home__help {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  margin-top: 2px;
+  padding: 0 10px;
+  color: var(--mint);
+  font-size: 1.2rem;
+}
+
+.home__help:hover { color: #fff; }
+.home__deck { gap: 4px; text-shadow: 0 2px 0 #090a1f; }
+.home__mission, .home__done { margin-top: 6px; color: var(--amber); font-size: 1.3rem; line-height: 1.15; }
+.home__done b { font-size: 1.2em; }
+.home__done .next { margin-top: 0; font-size: 1.1rem; }
+.home__deck .launch { text-shadow: none; }
+
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; text-shadow: none; }
+
+.chips a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 2px 13px 4px;
+  border: 3px solid var(--line);
+  background: var(--panel);
+  font-size: 1.15rem;
+  text-decoration: none;
+}
+
+.chips a:hover { border-color: var(--mint); color: var(--mint); }
+.chips .icon { color: var(--mint); }
+
+@media (max-width: 480px) {
+  .home__rules i { display: none; }
+  .home__rules span { display: block; }
+}
+
+@media (max-width: 400px) {
+  .chips { gap: 6px; }
+  .chips a { padding-inline: 9px; font-size: 1.08rem; gap: 6px; }
+}
+
+@media (max-height: 560px) {
+  .home { padding-top: 16px; }
+  .title { font-size: clamp(3.6rem, 24dvh, 6rem); }
+  .launch--big { min-height: 54px; font-size: 1.7rem; }
+  .home__rules { display: none; }
+  .home__help { min-height: 34px; margin-top: 8px; background: var(--panel); }
+}
+
+/* Low and narrow: the title does not fit between the corner buttons. */
+@media (max-height: 560px) and (max-width: 620px) {
+  .home { padding-top: 66px; }
+  .title { font-size: clamp(3.6rem, 15dvh, 6rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title > span::after { animation: none; }
+}
