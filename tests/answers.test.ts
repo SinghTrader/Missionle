@@ -18,6 +18,7 @@ const answerTo = (typed: string) => {
 test("normalize ignores case, accents, spaces and punctuation", () => {
   expect(normalize("  Crème-Brûlée! ")).toBe("cremebrulee");
   expect(normalize("Mac & Cheese")).toBe("macandcheese");
+  expect(["Ørsted", "Błędów", "Straße", "Kızılırmak"].map(normalize)).toEqual(["orsted", "bledow", "strasse", "kizilirmak"]);
   expect(new Set(["C", "C++", "C#"].map(normalize)).size).toBe(3);
 });
 

@@ -1,9 +1,13 @@
 import type { Answer, Prompt } from "./types";
 
+// Letters that are not a letter with an accent, so Unicode cannot take them apart.
+const LETTERS: Record<string, string> = { ł: "l", ø: "o", đ: "d", ð: "d", ı: "i", æ: "ae", œ: "oe", ß: "ss", þ: "th" };
+
 /** Lower case letters and digits only, so accents, spaces and punctuation never cost a point. */
 export const normalize = (value: string) =>
   value.normalize("NFKD").toLowerCase()
     .replaceAll("&", "and").replaceAll("+", "plus").replaceAll("#", "sharp")
+    .replace(/[łøđðıæœßþ]/g, letter => LETTERS[letter])
     .replace(/[^a-z0-9]/g, "");
 
 /** What the player typed: the same, without a leading article. */
