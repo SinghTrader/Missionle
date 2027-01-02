@@ -63,6 +63,14 @@ missions that people have already played will change:
 `npm test` fails when an old mission changes, when a question has no 100-point answer, or when an answer is in the
 list twice. Adding an answer to an existing question is always safe.
 
+### Where the points come from
+
+The points are not a guess. A model learned from a survey in which people named as many fruits, birds or jobs as they
+could, and calculates how likely it is that somebody gives an answer. That is combined with points given by hand.
+`tools/rarity/` has the programs, the sources and how well it works. The points use the
+[category production norms of Banks & Connell (2022)](https://doi.org/10.3758/s13428-021-01787-z), licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 ## Where things live
 
 | Path | What it does |
@@ -77,6 +85,7 @@ list twice. Adding an answer to an existing question is always safe.
 | `lib/browser/` | The running game, saved progress, settings, sound and the database |
 | `styles/` | Plain CSS |
 | `supabase/migrations/` | The database |
+| `tools/rarity/` | Calculates how rare every answer is. Not part of the website |
 
 Players who ask their device for less motion, or who turn on “Calm flight”, get no shaking and no long camera moves.
 Check new animations with that setting on.
