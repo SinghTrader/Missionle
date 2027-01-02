@@ -1,38 +1,38 @@
 import type { Metadata, Viewport } from "next";
-import { Martian_Mono } from "next/font/google";
+import { Jersey_10, Martian_Mono } from "next/font/google";
 import type { ReactNode } from "react";
-import { MotionRoot } from "@/components/motion/motion-root";
+import { Shell } from "@/components/shell";
 import { SITE_URL, TAGLINE } from "@/lib/site";
 import "@/styles/base.css";
-import "@/styles/landing.css";
-import "@/styles/deck.css";
-import "@/styles/flight.css";
-import "@/styles/pickers.css";
-import "@/styles/privacy.css";
+import "@/styles/home.css";
+import "@/styles/game.css";
+import "@/styles/pages.css";
 
 // Hosted with the site, so the game looks the same on every computer.
 const mono = Martian_Mono({ subsets: ["latin"], axes: ["wdth"], variable: "--font-mono" });
+const pixel = Jersey_10({ subsets: ["latin"], weight: "400", variable: "--font-pixel" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: TAGLINE, template: "%s · Missionle" },
   description:
-    "Missionle is a free daily space quiz. Answer five questions and see how far your ship can travel from Home Base.",
-  icons: { icon: "/missionle-logo.png" },
+    "A free daily word game in space. Seven questions, 25 seconds each, and the rarer your answer, the further it flies.",
+  icons: { icon: "/missionle-logo.png", apple: "/missionle-logo.png" },
   openGraph: {
     type: "website",
     siteName: "Missionle",
     title: TAGLINE,
-    description: "Five questions, five jumps. How far from Home Base can you land?",
+    description: "Seven questions. The rarer your answer, the further it flies. How far out can you think?",
   },
+  twitter: { card: "summary_large_image" },
 };
 
-export const viewport: Viewport = { themeColor: "#0c0d15" };
+export const viewport: Viewport = { themeColor: "#090a1f", viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={mono.variable}>
-      <body><MotionRoot>{children}</MotionRoot></body>
+    <html lang="en" className={`${mono.variable} ${pixel.variable}`}>
+      <body><Shell>{children}</Shell></body>
     </html>
   );
 }

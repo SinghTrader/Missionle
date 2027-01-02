@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { currentDay, secondsUntilReset } from "../missions/calendar";
+import { currentDay, secondsUntilReset } from "../game/calendar";
 
 function subscribe(listener: () => void): () => void {
   const timer = window.setInterval(listener, 1000);

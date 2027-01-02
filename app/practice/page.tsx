@@ -1,17 +1,8 @@
 import type { Metadata } from "next";
-import { FlightDeck } from "@/components/deck/flight-deck";
-import { PracticeFlight } from "@/components/deck/practice-flight";
+import { Redirect } from "@/components/pages/redirect";
 
-export const metadata: Metadata = {
-  title: "Practice flight",
-  description: "Pick a theme and launch a three-question practice flight, as often as you like.",
-  alternates: { canonical: "/practice" },
-};
+export const metadata: Metadata = { title: "Practice", robots: { index: false }, alternates: { canonical: "/unlimited" } };
 
 export default function PracticePage() {
-  return (
-    <FlightDeck title="Practice flight" variant="deep">
-      <PracticeFlight />
-    </FlightDeck>
-  );
+  return <Redirect to="/unlimited" name="unlimited missions" />;
 }
